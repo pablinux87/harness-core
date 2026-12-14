@@ -71,12 +71,21 @@ def run_health_check(*, agent_root: Path, timeout: int) -> dict[str, Any]:
         "config/execution.yaml",
         "config/policy.yaml",
         "config/jobs.yaml",
-        "config/paths.yaml",
         "AGENTS.md",
         "RULES.md",
     ):
         p = agent_root / rel
         add(f"config:{rel}", p.is_file(), str(p))
+
+    # `paths.yaml` pertenece a la instalacion, no al mecanismo: en un clon recien
+    # bajado (sin site.env) su ausencia es informativa, no un fallo.
+    installed = (agent_root / "config" / "site.env").is_file()
+    paths_yaml = agent_root / "config" / "paths.yaml"
+    if paths_yaml.is_file():
+        add("config:config/paths.yaml", True, str(paths_yaml))
+    elif installed:
+        add("config:config/paths.yaml", False, str(paths_yaml))
+    # sin instalar: no se agrega (equivale a INFO)
 
     # Python / regenerable runtime
     py = os.environ.get("AGENT_PYTHON") or sys.executable
