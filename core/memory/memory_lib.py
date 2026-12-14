@@ -636,14 +636,22 @@ class MemoryStore:
 
 
 def _require_age() -> tuple[str, str]:
+    """Compat: confirma que hay backend de cifrado disponible.
+
+    El cifrado ya no se lanza desde aca (lo hace core.vault.age_crypto), pero se
+    conserva el nombre por compatibilidad con llamadas externas.
+    """
+    from core.vault.age_crypto import backend
+
+    if backend() == "pyrage":
+        return "pyrage", "pyrage"
     age = Path(AGE_BIN)
     keygen = Path(AGE_KEYGEN_BIN)
     if not age.exists():
-        # fall back to PATH
         age_p = shutil.which("age")
         keygen_p = shutil.which("age-keygen")
         if not age_p or not keygen_p:
-            raise MemoryValidationError("age not found; install age to store secrets")
+            raise MemoryValidationError("no cipher backend; install pyrage or age")
         return age_p, keygen_p
     return str(age), str(keygen)
 
@@ -726,29 +734,21 @@ def secret_store(
         raise MemoryValidationError("empty secret")
     if any(x in plaintext for x in ("\n---",)):
         pass  # still fine
-    age_bin, _ = _require_age()
     created = created or today_str()
     sid = secret_id or store.next_id("secret", created)
     secrets_dir = store.root / "05-Secrets"
     secrets_dir.mkdir(parents=True, exist_ok=True)
     age_path = secrets_dir / f"{sid}.age"
 
-    # Encrypt via stdin/stdout — never write plaintext to disk
-    proc = subprocess.run(
-        [age_bin, "-r", recipient_pubkey, "-o", str(age_path)],
-        input=plaintext.encode("utf-8"),
-        capture_output=True,
-        check=False,
-    )
-    if proc.returncode != 0:
-        err = proc.stderr.decode("utf-8", errors="replace")
-        raise MemoryValidationError(f"age encrypt failed: {err}")
+    # Cifrado por el backend comun (pyrage si esta; si no, el binario age).
+    # Import diferido: core.vault importa memory, y un import top-level crea ciclo.
+    from core.vault.age_crypto import encrypt_bytes
 
-    # Verify ciphertext file does not contain plaintext
-    cipher = age_path.read_bytes()
-    if plaintext.encode("utf-8") in cipher:
-        age_path.unlink(missing_ok=True)
-        raise MemoryValidationError("plaintext leaked into ciphertext file")
+    # Nunca se escribe plaintext a disco: encrypt_bytes recibe bytes y escribe el .age.
+    try:
+        encrypt_bytes(plaintext.encode("utf-8"), recipient_pubkey, age_path)
+    except Exception as exc:  # noqa: WPS440
+        raise MemoryValidationError(f"secret encryption failed: {exc}") from exc
 
     meta = {
         "id": sid,

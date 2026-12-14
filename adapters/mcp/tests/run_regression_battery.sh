@@ -103,6 +103,7 @@ run core/memory/tests/test_memory.py
 run core/memory/tests/test_fingerprints.py
 run core/memory/tests/test_freshness.py
 run core/vault/tests/test_vault.py
+run core/vault/tests/test_age_backend.py
 run_optional core/vault/tests/test_identity_recovery.py
 
 # core — git, backup, jobs, naming, setup, hooks
