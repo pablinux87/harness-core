@@ -420,36 +420,50 @@ def cmd_backup(args) -> int:
 
 # ------------------------------------------------------------------------ vault
 def cmd_vault(args) -> int:
-    if not has_module("pyrage"):
-        err("pyrage no instalado (pip install pyrage)")
-        return 2
-    import pyrage
-
+    """Cifra/descifra con el backend del core (pyrage si esta, si no age)."""
     src = Path(args.file)
-    ident = Path(os.path.expanduser(read_env().get("AGENT_VAULT_IDENTITY") or "~/.config/harness-vault/identity.txt"))
-    if args.action == "encrypt":
+    if not src.is_file():
+        err(f"no existe: {src}")
+        return 2
+
+    # el backend vive en el core; se importa con la raiz en el path
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    try:
+        from core.vault import age_crypto
+    except Exception as exc:  # noqa: WPS440
+        err(f"no se pudo cargar el backend de cifrado: {exc}")
+        return 2
+
+    ident = Path(
+        os.path.expanduser(
+            read_env().get("AGENT_VAULT_IDENTITY") or "~/.config/harness-vault/identity.txt"
+        )
+    )
+
+    try:
+        if args.action == "encrypt":
+            if not ident.is_file():
+                err(f"identidad inexistente: {ident} (correr init)")
+                return 2
+            recipient = age_crypto.extract_recipient(ident)
+            out = Path(str(src) + ".age")
+            age_crypto.encrypt_bytes(src.read_bytes(), recipient, out)
+            ok(f"{out}")
+            return 0
+
         if not ident.is_file():
             err(f"identidad inexistente: {ident}")
             return 2
-        line = [l for l in ident.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")][-1]
-        rec = pyrage.x25519.Recipient.from_str(str(pyrage.x25519.Identity.from_str(line).to_public()))
-        out = Path(str(src) + ".age")
-        out.write_bytes(pyrage.encrypt(src.read_bytes(), [rec]))
-        ok(f"{out}")
-        return 0
-    else:
-        if not ident.is_file():
-            err(f"identidad inexistente: {ident}")
-            return 2
-        line = [l for l in ident.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")][-1]
-        idx = pyrage.x25519.Identity.from_str(line)
         out = Path(str(src)[:-4]) if str(src).endswith(".age") else Path(str(src) + ".plain")
-        # no pisar un archivo existente salvo --force
         if out.exists() and not getattr(args, "force", False):
             out = out.with_name(out.name + ".dec")
-        out.write_bytes(pyrage.decrypt(src.read_bytes(), [idx]))
+        out.write_bytes(age_crypto.decrypt_bytes(src, ident))
         ok(f"{out}")
         return 0
+    except Exception as exc:  # noqa: WPS440
+        err(str(exc))
+        return 1
 
 
 # ------------------------------------------------------------------------- main
