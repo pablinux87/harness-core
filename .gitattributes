@@ -1,0 +1,32 @@
+# HARNESS-DEVOPS — line-ending normalisation and binary handling.
+# Critical: NTFS + WSL + hooks invoked by absolute path.
+
+# Default: normalise to LF in the repo.
+* text=auto eol=lf
+
+# Scripts and sources: LF is mandatory (a CRLF breaks bash/shebangs).
+*.sh text eol=lf
+*.py text eol=lf
+*.bash text eol=lf
+
+# Config / contracts: LF for clean diffs
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.ndjson text eol=lf
+
+# --- Binaries: never normalise
+*.age     -text
+*.lance   -text
+*.txn     -text
+*.sqlite  -text
+*.sqlite-journal -text
+
+# --- Sensitive material: opaque
+# The age identity is text (AGE-SECRET-KEY-1...) but a CRLF or a misapplied
+# text=auto corrupts it and makes the Vault undecryptable.
+# Dos identidades versionadas a propósito en el repo privado (ADR-0001): la del
+# Vault (`vault/`) y la general del operador, que abre los bundles de `secrets/`.
+vault/identity.txt -text -diff
+secrets/identity.txt -text -diff

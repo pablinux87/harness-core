@@ -1,0 +1,33 @@
+# Alineación de nomenclatura de Knowledge + Vault (read-only). Manual.
+#
+# Por qué existe: convivían `NORTHWIND`, `NORTHWIND` y `GB-FOODS`, y `ACME` se usaba
+# como cliente siendo la organización. El registro explícito (ADR-0002) es la autoridad
+# y este job verifica que Knowledge no se desvíe de él.
+
+id: naming_alignment_check
+name: Naming Alignment Check
+description: >
+  Read-only. Compara la identidad declarada en el frontmatter de Knowledge (y en las
+  referencias del Vault) contra el registro explícito config/project-registry.yaml:
+  organizaciones, clientes, áreas internas (_org), aliases de grafía e ids duplicados.
+  No repara, no mueve archivos, no toca WORK ni valores de secretos.
+enabled: true
+
+# Documentado — scheduler_enabled=false en config/jobs.yaml
+schedule: "0 7 * * *"
+trigger: manual
+
+scope: HARNESS
+context: {}
+
+task: Run read-only Naming Alignment Check
+handler: naming_check
+autonomy: read_only
+timeout: 120
+
+action:
+  action_type: run_local_script
+  target: core/naming/cli.py
+
+created: "2026-10-06"
+updated: "2026-10-06"

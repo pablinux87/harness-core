@@ -1,0 +1,17 @@
+---
+description: Si la pregunta involucra dominio/cliente/proyecto/repo, buscar en el Harness antes de afirmar.
+alwaysApply: true
+---
+
+# Retrieval antes de afirmar
+
+Cuando el usuario pregunte o pida trabajo sobre un cliente, proyecto, servicio, repo o dominio que pueda existir en Knowledge:
+
+1. Ejecutar `harness_retrieval_search` (filtros opcionales; no hace falta resolve previo).
+2. Si no hay evidencia clara, decirlo (`evidence_summary`) — no rellenar con suposiciones.
+3. Si hay ambigüedad de identidad → `harness_context_discover`; preguntar lo mínimo.
+4. No asumir jerarquía completa (cliente/proyecto/repo); la evidencia parcial alcanza para informar.
+
+No inventar clientes. No volcar el vault entero al contexto.
+
+Excepción: tareas puramente locales de código ya abierto en el editor, sin afirmaciones de dominio/infra externa.

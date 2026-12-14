@@ -1,0 +1,7 @@
+# Copiar a config/paths.yaml.
+roots:
+  work:
+    windows: ""
+    wsl: "/srv/acme"
+  personal_fs:
+    wsl: "$HOME"

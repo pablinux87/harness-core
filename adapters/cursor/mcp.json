@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "personal-ai-harness": {
+      "command": "wsl.exe",
+      "args": [
+        "-e",
+        "bash",
+        "--noprofile",
+        "--norc",
+        "~/harness-devops/adapters/mcp/run.sh"
+      ]
+    }
+  }
+}

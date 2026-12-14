@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/cursor/hooks/run-session-start.sh",
+        "timeout": 30,
+        "failClosed": false
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/cursor/hooks/force-wsl.sh",
+        "matcher": "Shell",
+        "timeout": 10,
+        "failClosed": false
+      }
+    ],
+    "stop": [
+      {
+        "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/cursor/hooks/run-stop-probe.sh",
+        "timeout": 30,
+        "failClosed": false
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/cursor/hooks/run-probe.sh",
+        "matcher": "*",
+        "timeout": 10,
+        "failClosed": false
+      }
+    ],
+    "afterMCPExecution": [
+      {
+        "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/cursor/hooks/run-probe.sh",
+        "timeout": 10,
+        "failClosed": false
+      }
+    ],
+    "subagentStop": [
+      {
+        "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/cursor/hooks/run-probe.sh",
+        "timeout": 10,
+        "failClosed": false
+      }
+    ],
+    "preCompact": [
+      {
+        "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/cursor/hooks/run-probe.sh",
+        "timeout": 10,
+        "failClosed": false
+      }
+    ]
+  },
+  "_comment": "RUNTIME ADAPTER / INSTALLATION OVERLAY for Cursor on Windows+WSL. Not part of the portable CORE. Install as the SINGLE hooks source, at USER level (~/.cursor/hooks.json). Do NOT also place a copy at project level: Cursor runs every matching hook from every source, so a project copy plus this one fires each script twice per event. All entries are failClosed:false so a hook bug can never block a tool call or a session.",
+  "_comment_session_start": "sessionStart injects the harness contract + a short confirmed-Memory digest as additional_context, so any workspace (/opt/harness, /srv/acme\\*, ...) starts with the operator's memories loaded and pointed at the single source of truth.",
+  "_comment_pre_tool_use": "preToolUse with matcher Shell is the WSL enforcement: Cursor's agent on Windows falls back to PowerShell regardless of the terminal profile, so force-wsl.py rewrites the command into `wsl.exe -e bash -lc ...` via updated_input. It never emits `permission`, so it cannot auto-approve a command. This entry was missing from the example until 2026-10-16 (the live file had it, the example did not) — a fresh install from this file would have shipped with no WSL enforcement at all.",
+  "_comment_stop": "stop only records the turn boundary for the observe-only probe (run-stop-probe.sh). It never emits a followup_message: Memory/Knowledge capture is IN-BAND (the agent stores durable items during its normal turns, guided by the sessionStart digest + AGENTS.md), so there is no visible alert and no second agent pass."
+}

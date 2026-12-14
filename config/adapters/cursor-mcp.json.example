@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "personal-ai-harness": {
+      "command": "wsl.exe",
+      "args": [
+        "-e",
+        "bash",
+        "--noprofile",
+        "--norc",
+        "REPLACE_WITH_AGENT_ROOT/adapters/mcp/run.sh"
+      ]
+    }
+  },
+  "_comment": "RUNTIME ADAPTER / INSTALLATION OVERLAY for Cursor on Windows+WSL. Not part of the portable CORE. Point args at this install's adapters/mcp/run.sh. The CORE launcher contract is run.sh + harness_env.sh (host-agnostic).",
+  "_profile": "Opcional: agregá el perfil como ÚLTIMO argumento para exponer más herramientas: readonly | assist (default) | dev | full. Ej: \"...run.sh\", \"full\". Se pasa por argumento y no por \"env\" a propósito: las variables de entorno no cruzan al wsl.exe anidado (verificado 2026-10-16), así que un bloque env en mcp.json no llegaría al servidor."
+}

@@ -1,0 +1,30 @@
+# Phase 2.5.3 — Context resolution configuration (minimal)
+# Context v2 soft-discovery: client optional when project/repo/topics already scope.
+
+version: 1
+phase: "2.5.3"
+status: implemented
+context_model: "v2-hybrid-lite"
+
+require_client_if_multi: true
+# When true, only applies if project/repository/worktree/topics do NOT already scope.
+persist_session_to_memory: false
+llm_resolution: false
+
+# Default corpus for CLI registry when AGENT_CONTEXT_CORPUS unset:
+default_corpus_relative: "tests/knowledge-pilot/corpus"
+
+precedence:
+  - structured
+  - natural_language
+  - inherited_session
+  - unique_derivation
+  - ambiguous_no_guess
+
+session:
+  switch_clears_stale_project_repo_worktree: true
+
+soft_discovery:
+  tags_as_topics: true
+  hyphenated_repo_aliases: true
+  org_scoped_projects_without_client: true

@@ -1,0 +1,20 @@
+# Phase 2.8.1 — Jobs foundation (manual execution only; no scheduler daemon)
+
+version: 1
+phase: "2.8.1"
+jobs_version: "jobs.v0"
+
+# Persistent job definitions (YAML files). No cloud scheduler / queues / workers.
+definitions_dir: config/jobs
+
+# Run artifacts + locks (local only; regenerable)
+runs_dir: logs/jobs/runs
+locks_dir: data/jobs/locks
+audit_path: logs/jobs/audit.jsonl
+
+# Scheduler remains OFF in 2.8.1 — definitions may include schedule text for docs only.
+scheduler_enabled: false
+
+defaults:
+  timeout_seconds: 120
+  autonomy: read_only

@@ -1,0 +1,36 @@
+# Phase 2.8.V — Sensitive Configuration Vault
+
+version: 1
+phase: "2.8.V"
+vault_version: "vault.v1"
+
+# Logical vault root under the harness root (durable harness territory — not WORK/Knowledge).
+vault_root: vault
+
+artifacts_dir: vault/artifacts
+references_dir: vault/references
+# Public recipient only (safe to backup with the harness). Private identity travels with the
+# private harness repo (ADR-0001) — never with Knowledge, Memory, logs or WORK repos.
+recipient_pub_path: vault/recipient.pub
+
+# Private age identity — CANONICAL copy under the harness vault (ADR-0001).
+# Canonical: vault/identity.txt  (path pinned via AGENT_VAULT_IDENTITY)
+# Recovery:  external channel (1Password) — NOT a second live identity.
+# Never in Knowledge, Memory, logs or WORK repos.
+identity_env: AGENT_VAULT_IDENTITY
+
+# Payload format inside .age (preserves full configuration, not passwords alone).
+payload_format: dotenv
+
+# age binaries (WSL); override with AGE_BIN / AGE_KEYGEN_BIN
+age_bin_env: AGE_BIN
+age_keygen_env: AGE_KEYGEN_BIN
+
+audit_path: logs/vault/audit.jsonl
+
+notes:
+  - "SENSITIVE SOURCE != SECRET VALUE"
+  - "configuration_identity is logical; original_path is provenance only"
+  - "Private age identity is canonical under vault/identity.txt (ADR-0001); never in Knowledge, Memory, logs or WORK repos"
+  - "Transport for 2.11: artifacts + references + recipient.pub; identity travels with the private repo, recovery via external channel"
+  - "LIMITATION (measured 2026-09-29): chmod on /mnt/d (DrvFs) has no POSIX effect, so chmod 600 on the identity is NOT a filesystem security boundary here"

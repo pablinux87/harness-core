@@ -1,0 +1,71 @@
+{
+  "dep::skills/plat-cli": {
+    "commit": "96f6c7ad6636",
+    "source": "plat-cli-tools",
+    "synced": "2026-12-11T20:27:53-03:00"
+  },
+  "skills/bitbucket/SKILL.md": {
+    "commit": "96f6c7ad66360a5743aa6b46587fe2bb67692727",
+    "content_sha": "fabe86e2c80fdbf16eed70ef9425533f8b76c616676149f332168e91977824cb",
+    "mode": "overlay",
+    "source": "plat-cli-tools",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "plugins/plat-cli/skills/bitbucket/SKILL.md"
+  },
+  "skills/diagram-mermaid": {
+    "commit": "180354bbf57a384ad0ca960db39f8e4a6a9df2a3",
+    "content_sha": "08f0b1b347f9339b21ca00bc73e7b9debabdff4cc2eb60eaf29d66b35d7082b7",
+    "mode": "overlay",
+    "source": "plat-skills",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "skills/diagram-mermaid"
+  },
+  "skills/gcp-run-logs": {
+    "commit": "180354bbf57a384ad0ca960db39f8e4a6a9df2a3",
+    "content_sha": "05118b02e931f32c96c0584f3f05362339062f60cee83df8e37baf2580a092c4",
+    "mode": "verbatim",
+    "source": "plat-skills",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "skills/gcp-run-logs"
+  },
+  "skills/litellm/SKILL.md": {
+    "commit": "96f6c7ad66360a5743aa6b46587fe2bb67692727",
+    "content_sha": "a673d98f10f54cdd4657fae42d1f6642ccaa85003d80542fee520a58e830ab3d",
+    "mode": "overlay",
+    "source": "plat-cli-tools",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "plugins/plat-cli/skills/litellm/SKILL.md"
+  },
+  "skills/net-preflight": {
+    "commit": "180354bbf57a384ad0ca960db39f8e4a6a9df2a3",
+    "content_sha": "e234aed43e8d09f181acb97d9fc0dcb51056fae12c961450a1602cf37136d7b3",
+    "mode": "verbatim",
+    "source": "plat-skills",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "skills/net-preflight"
+  },
+  "skills/netbird/SKILL.md": {
+    "commit": "96f6c7ad66360a5743aa6b46587fe2bb67692727",
+    "content_sha": "bf03f90359c8ddae43fc5d0c4ee91d00d49d219c6b31e89b671f369406e95713",
+    "mode": "overlay",
+    "source": "plat-cli-tools",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "plugins/plat-cli/skills/netbird/SKILL.md"
+  },
+  "skills/opencode-doctor": {
+    "commit": "60286f6893a94badf28ff26ef5af06047a831ac0",
+    "content_sha": "4324daa463b5fc0e1247deaa46e4685045eefce89defcde4cfdb80c35e437edb",
+    "mode": "overlay",
+    "source": "plat-workspace-bundle",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "skills/opencode-doctor"
+  },
+  "skills/terrakube-job": {
+    "commit": "180354bbf57a384ad0ca960db39f8e4a6a9df2a3",
+    "content_sha": "e9a173cfa527d166a3e9a2882f7dddc0fa0c4a563f0556967dc2f0ece531fbc7",
+    "mode": "overlay",
+    "source": "plat-skills",
+    "synced": "2026-12-11T20:11:43-03:00",
+    "upstream": "skills/terrakube-job"
+  }
+}

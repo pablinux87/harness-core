@@ -1,0 +1,17 @@
+[Unit]
+Description=HARNESS - dos veces por semana: cambio algo en los repos de equipo?
+
+# Lunes y jueves 15:00 (antes 19:30). A las 19:30 la maquina podia estar apagada;
+# 15:00 cae dentro del horario de trabajo. `Persistent=true` cubre el caso de que
+# igual este apagada.
+#
+# Dos pasadas semanales: sin esto, un cambio de upstream se descubre meses despues y
+# ya hay dos fuentes de verdad. El job NO reescribe skills: reporta drift y el operador
+# corre el sync, para que el cambio pase por revisión y por el gate de contrato.
+[Timer]
+OnCalendar=Mon,Thu 15:00
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target

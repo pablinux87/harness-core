@@ -1,0 +1,8 @@
+# Copiar a config/project-registry.yaml y declarar tus proyectos.
+version: 1
+status: active
+organizations:
+  ACME:
+    work_dir: "/srv/acme"
+    projects: []
+clients: {}

@@ -1,0 +1,5 @@
+# Development / test dependencies for the regenerable runtime.
+# Installed by core/runtime/setup_ext4_runtime.sh alongside retrieval.txt.
+# Kept separate from production retrieval deps so the runtime stays lean.
+
+pytest>=8.0

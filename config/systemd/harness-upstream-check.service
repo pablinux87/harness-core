@@ -1,0 +1,8 @@
+[Unit]
+Description=HARNESS - chequeo de drift contra repos de equipo (plat-cli-tools, plat-skills, bundle)
+Documentation=file:%h/harness-devops/config/upstreams.yaml
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash %h/harness-devops/core/setup/run-upstream-check.sh
+TimeoutStartSec=600

@@ -1,0 +1,17 @@
+[Unit]
+Description=HARNESS PRO - versionado local + push semanal (viernes 15:00)
+
+# Viernes 15:00 (antes 19:00). A las 19:00 la maquina podia estar apagada; 15:00 cae
+# dentro del horario de trabajo. `Persistent=true` ademas cubre el caso de que igual
+# este apagada: systemd lo corre al encender.
+#
+# El job hace dos actos con riesgos distintos (ver config/git.yaml):
+#   commit local = backup reversible, siempre.
+#   push         = publicacion, gateada por rama protegida y por contrato.
+[Timer]
+OnCalendar=Fri 15:00 America/Argentina/Buenos_Aires
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

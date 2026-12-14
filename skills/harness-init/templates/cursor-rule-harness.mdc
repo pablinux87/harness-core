@@ -1,0 +1,32 @@
+---
+description: Este workspace opera bajo el contrato del HARNESS-DEVOPS ({{HUB_WIN}}). Base heredada + invariante de Knowledge/Memory en el padre.
+alwaysApply: true
+---
+
+# Contrato HARNESS (workspace hijo)
+
+Este workspace **no es el harness padre**: hereda su base y agrega singularidades locales.
+
+## Leer antes de trabajo no trivial
+
+- `{{HUB_WIN}}\AGENTS.md` (contrato operativo)
+- `{{HUB_WIN}}\RULES.md` (reglamento)
+
+## No negociable
+
+- **WSL-only**: todo comando por `wsl -e bash -lc`. **PowerShell PROHIBIDO**, sin excepciones.
+- **Español** por defecto. **Nunca chino** (caracteres Han), en ningún archivo.
+- **Autonomía por riesgo**: OK explícito en push/merge/deploy/secretos.
+- **Secretos nunca en claro** (ni chat, ni rules, ni logs). SoT `.age` + 1Password.
+- `harness_retrieval_search` antes de afirmar hechos de clientes/proyectos.
+
+## Base heredada (global)
+
+- Knowledge / Memory / Retrieval → MCP `personal-ai-harness` (global).
+- Skills y rules → junctions a `{{HUB_WIN}}\skills` y `...\.cursor\rules`.
+- Hooks globales: `sessionStart` (digest de Memory) + `stop` (captura) + `preToolUse` (WSL).
+
+## Invariante
+
+Knowledge y Memory se escriben **en el harness padre**, no aislados en este workspace.
+Acá solo va contexto operativo efímero (mapa vivo, runbooks, secrets cifrados).

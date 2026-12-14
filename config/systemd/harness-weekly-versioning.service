@@ -1,0 +1,11 @@
+[Unit]
+Description=HARNESS PRO - versionado semanal: commit local siempre, push gateado
+Documentation=file:%h/harness-devops/core/git/weekly-versioning.sh
+Documentation=file:%h/harness-devops/config/git.yaml
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash %h/harness-devops/core/git/weekly-versioning.sh
+# La ventana de calma puede esperar hasta QUIET_SECONDS*QUIET_TRIES (120s*4 = 8 min)
+# antes de commitear. El default de systemd (90s) cortaba el job a la mitad.
+TimeoutStartSec=900

@@ -1,0 +1,18 @@
+---
+description: NetBird/LiteLLM y trabajo acotado se ejecutan en OpenCode; Cursor orquesta.
+alwaysApply: false
+---
+
+# OpenCode delegate
+
+Para **NetBird, LiteLLM y plat-cli** (listados, config test, admin acotado) y para
+trabajo mecánico **en lote** (barrer repos, ruff/pytest de un repo de cliente, diffs
+chicos), **no ejecutar los CLIs directo en Cursor**. Seguir la skill **opencode-delegate**:
+
+```bash
+plat-cli-env opencode run --dir … "encargo" < /dev/null
+```
+
+Cursor se queda con plan, arquitectura, MCP (Atlassian/Harness) y **los tests del
+propio harness** (`core/*/tests/`, `healthcheck`), que corren local. No esperar que el
+usuario diga "usá OpenCode"; tampoco delegar una lectura puntual.

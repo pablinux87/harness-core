@@ -1,0 +1,96 @@
+# Phase 2.9 — Git / Worktrees / Hooks (git.v1)
+
+version: 1
+phase: "2.9"
+git_version: "git.v1"
+
+# Heuristic protected branch names (documented — not absolute truth).
+# Override per-repo later via repository config if needed.
+protected_branch_heuristics:
+  - main
+  - master
+  - production
+  - prod
+
+# Local execution for ALLOW-class git ops (status/diff/branch/commit/worktree).
+# Push/remote high-impact stays Policy + authorization; adapter may remain inert.
+local_executor_enabled: true
+
+# Versionado semanal (`core/git/weekly-versioning.sh`).
+#
+# Dos actos distintos, con riesgos distintos — no se gatean igual:
+#
+#   commit local  = BACKUP. Reversible, no lo ve nadie, no sale de la máquina.
+#                   Se hace siempre (con ack del guard de contrato, porque un snapshot
+#                   local no es una publicación). Antes abortaba y el harness quedó
+#                   6 semanas sin versionar (2026-10-23 → 2026-12-03).
+#
+#   push          = PUBLICACIÓN. Lo ve el remoto. Se gatea:
+#                   - nunca a una rama protegida (`never_push_branches`);
+#                   - si el lote toca el contrato, por defecto NO se pushea: se avisa
+#                     (el healthcheck lo muestra) y el operador revisa y pushea a mano.
+#                     Con `push_contract_changes: true` se pushea igual — decidilo a
+#                     sabiendas, es la vía por la que un cambio de reglas se publica
+#                     sin revisión.
+weekly_versioning:
+  push: true
+  remote: origin
+  never_push_branches:
+    - main
+    - master
+    - production
+    - prod
+  push_contract_changes: false
+
+hooks:
+  supported:
+    - pre-commit
+    - commit-msg
+    - pre-push
+  # Templates live under core/git/hooks/templates/ — not auto-installed into WORK repos.
+  auto_install: false
+
+secret_guard:
+  enabled: true
+  # Filename indicators (case-insensitive substring / exact)
+  sensitive_filenames:
+    - ".env"
+    - ".env.local"
+    - ".env.production"
+    - "id_rsa"
+    - "id_ed25519"
+    - ".pem"
+    - "credentials"
+    - "secrets.yaml"
+    - "secrets.yml"
+    - "service-account"
+  # Excepción al indicador de NOMBRE (no al escaneo de contenido): el SoT cifrado del
+  # Vault son `*.age`, que deben versionarse aunque el nombre contenga `.env`.
+  sensitive_filename_allowlist:
+    - "*.age"
+  # Content patterns — un match es **BLOCK**, no REVIEW (la duda vive en los indicadores
+  # de nombre, que sí son `review`). El comentario decía "REVIEW not hard DENY" y el código
+  # hacía lo contrario: se corrige el comentario, no la conducta — aflojar un gate de
+  # secretos no es algo que se decida de paso.
+  #
+  # secrets-guard:allow
+  # Este archivo **define** los patrones de abajo, no los filtra: contiene el literal del
+  # patrón PGP, así que sin la marca el guard se bloqueaba a sí mismo y el gate no se podía
+  # versionar.
+  content_patterns:
+    - "BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY"
+    - "AKIA[0-9A-Z]{16}"
+    - "-----BEGIN PGP PRIVATE KEY"
+  # Valores de ejemplo publicados por el proveedor: no son secretos y citarlos en un doc
+  # que los explica no es una fuga. Se compara contra el valor que matcheó, no contra el
+  # archivo — una clave real en el mismo archivo sigue bloqueando.
+  content_allowlist:
+    - "AKIAIOSFODNN7EXAMPLE"  # la clave de muestra de la documentación de AWS
+  # Never treat mere word "password" in docs as a secret by itself.
+
+audit_path: logs/git/audit.jsonl
+
+notes:
+  - "Logical repository identity ≠ local_path binding."
+  - "WSL/bash-first; no PowerShell convenience scripts."
+  - "SENSITIVE SOURCE != SECRET VALUE — Vault contract unchanged."

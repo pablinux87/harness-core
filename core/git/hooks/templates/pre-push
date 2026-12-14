@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Harness git.v1 hook wrapper (pre-push)
+# Does not bypass Policy/ActionGateway for high-impact actions.
+set -euo pipefail
+HOOK_NAME="pre-push"
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+
+# Root del harness. La variable manda; si no está, el repo sirve cuando es un checkout
+# del harness (misma marca con la que `core/harness_paths.py` se descubre a sí mismo).
+# Depender sólo del `export` dejaba un `git push` del harness bloqueado por una shell
+# sin la variable, y sin forma de saber que la solución era exportarla (2026-10-16).
+# El bit `[[ -x ]]` no puede ser el fallback: en drvfs no sobrevive al clone.
+HARNESS_ROOT="${AGENT_ROOT:-}"
+if [[ -z "${HARNESS_ROOT}" && -f "${REPO_ROOT}/core/harness_paths.py" ]]; then
+  HARNESS_ROOT="${REPO_ROOT}"
+fi
+# El log vive en el *common dir*, no en `.git` del worktree: en un worktree
+# enlazado `.git` es un **archivo**, así que `mkdir -p .git/harness-hooks-log`
+# fallaba y `set -e` abortaba **todos** los commits de ese worktree.
+GIT_COMMON="$(git rev-parse --git-common-dir 2>/dev/null || true)"
+if [[ -z "${GIT_COMMON}" ]]; then
+  GIT_COMMON="${REPO_ROOT}/.git"
+elif [[ "${GIT_COMMON}" != /* ]]; then
+  # Rutas absolutas de Windows (`C:/...`) no empiezan con `/`.
+  case "${GIT_COMMON}" in
+    [A-Za-z]:/*) ;;
+    *) GIT_COMMON="${REPO_ROOT}/${GIT_COMMON}" ;;
+  esac
+fi
+LOG_DIR="${GIT_COMMON}/harness-hooks-log"
+mkdir -p "${LOG_DIR}"
+ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "${ts} hook=${HOOK_NAME} cwd=${REPO_ROOT}" >> "${LOG_DIR}/${HOOK_NAME}.log"
+
+# Guard de contrato: RULES.md/AGENTS.md/config/*.yaml/.cursor/rules/*.mdc no se
+# cambian sin ack explícito (HARNESS_CONTRACT_ACK=1).
+GUARD="${HARNESS_ROOT}/core/git/hooks/guard-contract.sh"
+if [[ -f "${GUARD}" ]]; then
+  bash "${GUARD}" --unpushed || exit 1
+elif [[ -n "${HARNESS_ROOT}" ]]; then
+  echo "harness hook: hay harness en ${HARNESS_ROOT} pero falta ${GUARD}" >&2
+  echo "  el guard de contrato no puede correr; arreglá el árbol o pasá a propósito con --no-verify" >&2
+  exit 1
+fi
+# Sin harness a la vista no hay contrato que proteger. El bypass deliberado sigue
+# siendo `git push --no-verify`, que se ve en la historia del operador.
+
+# Gate de captura: las notas de Knowledge necesitan summary/concepts/revisar.
+GATE="${HARNESS_ROOT}/core/git/hooks/knowledge-gate.sh"
+if [[ -n "${HARNESS_ROOT}" && -f "${GATE}" ]]; then
+  bash "${GATE}" --unpushed || exit 1
+fi
+# Optional project hook (must stay local / non-secret):
+EXTRA="${REPO_ROOT}/.harness/hooks/${HOOK_NAME}"
+if [[ -x "${EXTRA}" ]]; then
+  exec "${EXTRA}" "$@"
+fi
+exit 0

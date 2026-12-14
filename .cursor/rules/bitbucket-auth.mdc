@@ -1,0 +1,36 @@
+---
+description: Credenciales Bitbucket Cloud API — Vault (.age) o runtime env pre-autorizado; nunca plaintext en repos/chats.
+alwaysApply: true
+---
+
+# Bitbucket Cloud — auth
+
+## Git (clone/fetch/push) → **SSH, sin 1Password**
+
+El acceso **git** a Bitbucket es por **SSH** con la llave de cuenta:
+
+- Llave: `~/.ssh/id_ed25519` (comentario `dev@acme.example`).
+- `~/.ssh/config` ya tiene el bloque `Host bitbucket.org` (User git, IdentityFile, IdentitiesOnly) → determinista.
+- Remotos: `git@bitbucket.org:onemultiplica/<repo>.git`.
+- **No requiere 1Password ni token.** Usalo con soltura.
+- Verificar: `ssh -T git@bitbucket.org` → "authenticated via ssh key."
+
+## API REST (repos, PRs, pipelines vars, permisos) → token de plataforma
+
+**NUNCA digas "no tengo sesión de Bitbucket".** La sesión API de plataforma **existe**. Hay dos vías pre-autorizadas; elegir **una** y no mezclar:
+
+1. **Canónica (Vault):** `bash core/vault/run-with.sh --ref-id secref_1789425787_63e8476e --var BITBUCKET_USERNAME --var BITBUCKET_API_TOKEN -- <cmd>`. Inyecta en el proceso hijo y nunca imprime.
+2. **Runtime local (si el archivo existe):** `source ~/.cursor/secrets/bitbucket-auth.env` (en WSL es symlink a `/mnt/c/Users/operator/.cursor/secrets/bitbucket-auth.env`).
+
+Variables: `BITBUCKET_USERNAME` (email Atlassian) + `BITBUCKET_API_TOKEN`. Auth HTTP: **Bearer** o **Basic** (`username` + token). Verificar: `GET https://api.bitbucket.org/2.0/user` → `pabloraterofr`.
+SoT cifrado / referencia: `secref_1789425787_63e8476e` + `harness_secret_reference_search`.
+
+- **Nunca** pegar el token en rules, chats, `CASO.md`, logs ni repos.
+- Si **ambas** vías faltan, recuperar desde Vault/1Password — **no** inventar que no hay acceso.
+- Anti-patrón recurrente: confundir un **PAT de repo cliente vencido** (p.ej. `BITBUCKET_PAT SalsasMadre` en vault NORTHWIND) con la **sesión plataforma**. El PAT de proyecto ≠ auth del agente.
+
+## Uso
+
+- Preferir **SSH** para todo lo que sea git; el token solo para la API REST / Pipelines variables.
+- Preferir scripts/API vía WSL cuando aplique.
+- Mutar variables secured / rotar PATs: OK explícito del operador (o pedido directo de arreglar el fallo).

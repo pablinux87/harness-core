@@ -1,0 +1,33 @@
+# Phase 2.8.1 — Pilot Job (read-only). Manual execution only.
+
+id: daily_harness_health_check
+name: Daily Harness Health Check
+description: >
+  Read-only health of Harness runtime, configuration, Python/runtime,
+  retrieval indexes presence, disk space, and core/healthcheck.sh.
+  Does not repair, notify, mutate Knowledge/Memory/indexes, or touch client trees.
+enabled: true
+
+# Documented intent only — the scheduler stays off (config/jobs.yaml →
+# scheduler_enabled: false). Lo corre `harness-healthcheck.timer` (systemd user),
+# viernes 18:30, media hora antes del versionado semanal.
+schedule: "0 7 * * *"
+trigger: manual
+
+scope: HARNESS
+context: {}
+
+task: Run read-only Daily Harness Health Check
+handler: health_check
+autonomy: read_only
+# 300s: el healthcheck tarda 39-86s medidos (2026-12-04). Con el tope viejo de 90s
+# un día lento lo cruzaba y el job marcaba `timeout` como si algo estuviera roto.
+timeout: 300
+
+# Policy uses catalog defaults for this action_type — no attribute overrides.
+action:
+  action_type: run_local_script
+  target: core/healthcheck.sh
+
+created: "2026-09-09"
+updated: "2026-09-09"

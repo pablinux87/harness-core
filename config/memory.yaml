@@ -1,0 +1,86 @@
+# Memory subsystem configuration (Phase 2.3)
+
+version: 1
+phase: "2.3"
+
+vault_memory:
+  windows: "/opt/harness\\memory"
+  wsl: "~/harness-devops/memory"
+
+folders:
+  core: "00-Core"
+  semantic: "01-Semantic"
+  episodic: "02-Episodic"
+  inbox: "03-Inbox"
+  archive: "04-Archive"
+  secrets: "05-Secrets"
+# Solo `01-Semantic/` y `03-Inbox/` existen hoy; `00-Core`, `02-Episodic`,
+# `04-Archive` y `05-Secrets` se crean on-demand cuando haga falta (no reservados).
+
+types:
+  - core
+  - semantic
+  - episodic
+  - candidate
+  - secret_reference
+
+scopes:
+  - GLOBAL
+  - OPERATOR
+  - WORK
+  - PROJECT
+
+statuses:
+  - confirmed
+  - inferred
+  - proposed
+  - obsolete
+  - invalidated
+
+confidence:
+  - low
+  - medium
+  - high
+
+sources:
+  - conversation
+  - user_explicit
+  - project_file
+  - system
+  - agent_inference
+  - external_source
+
+active_recall_exclude_statuses:
+  - obsolete
+  - invalidated
+
+# Phase 2.3 recall filters (implemented): scope, type, status, project, tags, confidence, query.
+# created/updated are stored on every record for FUTURE retrieval-layer temporal filtering/ranking.
+recall_filters_phase_2_3:
+  - scope
+  - type
+  - status
+  - project
+  - tags
+  - confidence
+  - query
+recall_temporal_filtering: future_retrieval_phase
+
+secrets:
+  # SoT cifrado operativo = Vault (vault/artifacts/*.age + references). Ver RULES.md §9/§11.
+  encryption: age
+  # Excepción ADR-0001 (2026-09-29): la identidad age SÍ se versiona en este repo
+  # privado (vault/identity.txt), por decisión explícita del operador. La postura
+  # histórica "externa, nunca bajo ~/harness-devops" queda superada por ese ADR.
+  master_key_location: "versioned_in_private_repo (ADR-0001); réplica externa en 1Password"
+  never_store_key_under:
+    - "/opt/harness\\knowledge"
+  plaintext_in_markdown: false
+  plaintext_in_logs: false
+  plaintext_in_recall: false
+
+extraction:
+  precision_over_recall: true
+  auto_promote_to_core: false
+  persist_only_session_status:
+    - completed

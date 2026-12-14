@@ -1,0 +1,13 @@
+[Unit]
+Description=HARNESS - healthcheck completo semanal (job daily_harness_health_check)
+Documentation=file:%h/harness-devops/core/healthcheck.sh
+
+# Reusa el job `daily_harness_health_check` en vez de llamar healthcheck.sh directo:
+# el runner aplica el chequeo de Policy y deja linea en logs/jobs/audit.jsonl, asi el
+# resultado es auditable y no un stdout perdido. El job sale != 0 si algun check falla,
+# asi que systemd marca la unidad como failed y aparece en `systemctl --user --failed`.
+[Service]
+Type=oneshot
+WorkingDirectory=%h/harness-devops
+ExecStart=/usr/bin/env bash %h/harness-devops/core/jobs/run.sh run daily_harness_health_check
+TimeoutStartSec=900

@@ -1,0 +1,90 @@
+# HARNESS-DEVOPS — repository root.
+#
+# This private repo versions the HARNESS PRO installation:
+#   core/ adapters/ config/ docs/ skills/ knowledge/ vault/ evidence/ logs/ tests/
+# Excluded here: ONLY regenerable / ephemeral material. Everything else is
+# versioned on purpose (evidence, client knowledge, vault ciphertext).
+
+# --- Python environment / bytecode (rebuilt by core/runtime/setup_ext4_runtime.sh)
+.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+*.egg-info/
+
+# --- Model cache (downloadable)
+data/model_cache/
+**/hf_cache/
+**/.cache/
+
+# --- Derived retrieval indexes (rebuildable from Knowledge Markdown)
+data/indexes/*
+!data/indexes/.gitkeep
+**/lancedb/
+*.sqlite
+*.sqlite-journal
+tests/knowledge-pilot/**/indexes/
+tests/knowledge-pilot/**/results/
+tests/knowledge-pilot/adversarial-indexes/
+
+# --- Cost-probe key (designed never to travel)
+**/.probe_key
+
+# --- Cost-probe telemetry (a line per tool call; would keep the tree dirty)
+data/sessions/*.ndjson
+!data/sessions/.gitkeep
+
+# --- Operational audit sinks (appended on EVERY operation → would keep the
+#     working tree permanently dirty and hide real changes, especially when
+#     working in parallel). Kept on disk as operational history; not versioned.
+#     Historical/static logs (e.g. logs/README.md, pilot audits) stay tracked.
+logs/**/*audit.jsonl
+logs/jobs/runs/
+# Locks de job (runtime: se crean y liberan en cada corrida; nunca son contenido)
+data/jobs/locks/
+# Weekly-versioning operational log (appended on every run)
+logs/git/weekly-versioning.log
+# Estado de la última corrida del job (derivado; lo lee el healthcheck).
+# Cambia en cada corrida, así que versionarlo mete churn en el commit semanal.
+logs/git/weekly-versioning-last.json
+# Reporte del sync de upstreams (`core/setup/upstreams.py`): derivado y por máquina.
+# El healthcheck lo lee en local; versionarlo ensucia el árbol en cada corrida.
+logs/setup/
+
+# --- Runtime noise
+**/_protocol_smoke_last.json
+**/*_last.json
+
+# --- Agent wiring backups (created by core/setup/wire-agents.sh; local only)
+data/wiring-backups/
+
+# --- Plaintext secrets must NEVER be committed (encrypted ciphertext is fine) ---
+# The weekly auto-versioning commits EVERYTHING, so these guards ensure a
+# plaintext secret/env can never be staged in the first place. The git secrets
+# guard (config/git.yaml) is the second layer. Note: *.env.age (age ciphertext)
+# is intentionally NOT matched — it is the encrypted Source of Truth.
+**/*.env
+**/*.env.local
+**/*.env.production
+!**/*.env.example
+!config/site.env
+**/id_rsa
+**/id_ed25519
+**/*.pem
+
+# --- Agent temp scripts (bash/Python; delete in the same step, never version) ---
+.tmp/
+# --- Local credential backups (never versioned; preserve in Vault if real) ---
+*.local.bak-*
+
+# --- Local agent settings (per machine; the weekly auto-versioning would commit them)
+.claude/settings.local.json
+
+# --- OS junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Identidad privada del vault: NUNCA versionada (ADR-0005)
+vault/identity.txt
+secrets/identity.txt
