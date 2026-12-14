@@ -1,0 +1,205 @@
+# Phase 2.5.1 — Knowledge foundation configuration (schema / policy stubs).
+# No automatic ingestion. No indexing of real vault/WORK in this phase.
+
+version: 1
+phase: "2.5.1"
+status: foundation_audit
+
+source_of_truth: knowledge_root   # Markdown plano (Obsidian-compatible; Obsidian no es dependencia)
+derived_indexes: AGENT_INDEX_ROOT # disposable; see retrieval.yaml
+
+categories:
+  knowledge: "stable reusable domain/project/client information"
+  memory: "learned preferences, interaction facts — see memory.yaml"
+  configuration: "harness config under /opt/harness\\config"
+  secrets: "encrypted values / secret_reference only"
+  context: "ephemeral task packs — not persisted as Knowledge"
+
+types:
+  - concept
+  - reference
+  - procedure
+  - decision
+  - project
+  - course
+  - resource
+  - secret_reference
+  # 2026-10-22 — adoptado de CLIENT_36: los dos tipos que las notas
+  # reales ya describían sin nombre. Un `gotcha` no es un `concept`: se busca por
+  # el síntoma, no por el tema. Un `incident` no es un `procedure`: conserva la
+  # causa raíz y, sobre todo, **lo que NO fue la causa**.
+  - gotcha
+  - incident
+
+# Alias aceptados al validar/retrofitar (no son valores canónicos).
+type_aliases:
+  runbook: procedure
+  incidente: incident
+  hallazgo: gotcha
+
+# Optional discriminator (source metadata); index filters may follow in 2.5.2+
+resource_kinds:
+  - documentation
+  - infrastructure
+  - cicd
+  - account_ref
+  - shared_service
+  - inventory
+  - other
+
+# `scope` RETIRADO del vocabulario de notas (2026-10-06, ADR-0003).
+# El harness es de uso laboral: no hay eje PERSONAL/WORK que clasificar.
+# Ojo: el `scope` de Memory y el de las referencias del Vault NO se tocan (ADR-0003).
+# La frontera de seguridad LOCAL/EXTERNAL vive en config/trust-boundaries.yaml
+# y NO se toca (es un concepto distinto: territorio del host, no metadata de nota).
+# Notas históricas con `scope:` lo conservan sin efecto; el validador las reporta como WARN.
+
+hierarchy:
+  order:
+    - organization
+    - client
+    - project
+    - repository
+    - worktree
+  rules:
+    - "CLIENT_23 is organization, never client nor project"
+    - "canonical ids are stable slugs; filesystem folders are path hints"
+    - "org-internal areas live under the reserved segment _org/"
+  # Los aliases de grafía ahora viven en config/project-registry.yaml (única fuente).
+  # Se retira el bloque `client_path_aliases` previo: `CLIENT_12: CLIENT_13` normalizaba
+  # hacia la grafía EQUIVOCADA. Ver ADR-0002.
+
+status:
+  - active
+  - draft
+  - deprecated
+  - superseded
+
+# Campos que una nota debe traer, salvo `README.md` y todo `99-Inbox/`.
+# `type` y `status` ya eran obligatorios de facto; ahora lo dice el contrato.
+required_fields:
+  - type
+  - status
+  - summary
+  - concepts
+  - revisar_despues_de
+
+# Umbrales del validador (core/naming/validate.py). Un solo lugar para los números:
+# antes vivían como literales dentro del código.
+validation:
+  summary_max_chars: 240
+  # 12, no 8 (calibrado 2026-12-04 con la distribución real del vault, 257 notas):
+  #   4:53 · 5:111 · 6:76 · 7:4 · 8:6 · 9:1 · 10:1 · 11:1
+  # Con 8, tres notas legítimas quedaban marcadas para siempre —incluida una con
+  # códigos de hotel reales (MEXXS/MTYXM/MTYZM) y otra con términos de SFTP— y el
+  # `WARN` permanente entrenaba a ignorar el contador. Un gate que marca contenido
+  # legítimo no discrimina nada: el umbral estaba dentro de la banda de lo normal.
+  # 12 queda por encima del máximo legítimo observado (11) y sigue cortando el
+  # keyword-stuffing real (20+ términos no son síntomas, son relleno).
+  concepts_max_items: 12
+  freshness_days: 180
+  dense_note_max_lines: 300
+  dense_note_max_h2: 12
+  # `concepts` no aplica a notas que no tienen cuerpo técnico.
+  concepts_exempt_types:
+    - secret_reference
+
+authority:
+  - authoritative
+  - inferred
+  - generated
+  - observed
+
+confidence:
+  - low
+  - medium
+  - high
+
+sources:
+  - user_explicit
+  - project_file
+  - system
+  - agent_inference
+  - external_source
+  - conversation
+
+# Non-secret cloud reference fields (flatten in frontmatter for future filters)
+cloud_reference_fields:
+  - cloud_provider
+  - cloud_tenant_ref
+  - cloud_subscription_ref
+forbidden_secret_value_keys:
+  - token
+  - password
+  - secret
+  - api_key
+  - plaintext
+  - value
+  - client_secret
+  - private_key
+
+provenance_fields:
+  - source
+  - authority
+  - created
+  - updated
+  - observed
+  - confidence
+  - supersedes
+  - superseded_by
+
+ingestion_levels:
+  0: none
+  1: manual_markdown
+  2: safe_subtree
+  3: single_repository
+  4: single_project
+  5: single_client
+  6: organization_broad
+
+default_exclusions:
+  - "**/.git/**"
+  - "**/node_modules/**"
+  - "**/vendor/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/.cache/**"
+  - "**/__pycache__/**"
+  - "**/.venv/**"
+  - "**/venv/**"
+  - "**/.idea/**"
+  - "**/.vscode/**"
+  - "**/*.exe"
+  - "**/*.dll"
+  - "**/*.bin"
+  - "**/*.age"
+  - "**/.env"
+  - "**/.env.*"
+  - "**/*.pem"
+  - "**/*.key"
+  - "**/id_rsa*"
+  - "**/*credential*"
+  - "**/*secret*"
+  - "**/backup/**"
+  - "**/*.bak"
+  - "**/tmp/**"
+  - "**/temp/**"
+
+policy:
+  auto_ingest_knowledge_vault: false
+  auto_ingest_CLIENT_23: false
+  auto_ingest_CLIENT_14: false
+  require_explicit_client_filter_for_work_retrieval: false
+  never_embed_secret_values: true
+
+pilot:
+  status: ready_for_execution
+  phase: "2.5.2"
+  target_level: 1
+  corpus_path_windows: "/opt/harness\\tests\\knowledge-pilot\\corpus"
+  corpus_path_wsl: "~/harness-devops/tests/knowledge-pilot/corpus"
+  index_path_windows: "/opt/harness\\tests\\knowledge-pilot\\indexes"
+  index_path_wsl: "~/harness-devops/tests/knowledge-pilot/indexes"
+  synthetic_only: true
+  real_CLIENT_23_forbidden: true
+  real_knowledge_vault_forbidden: true

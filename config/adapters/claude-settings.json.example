@@ -1,0 +1,32 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/claude/hooks/run-session-start.sh",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/claude/hooks/force-wsl.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "_comment": "RUNTIME ADAPTER / INSTALLATION OVERLAY for Claude Code on Windows+WSL. Not part of the portable CORE. Install as the SINGLE hooks source, at USER level (~/.claude/settings.json). Do NOT also place a copy at project level (<ws>/.claude/settings.json): Claude merges hooks from every settings source, so a project copy plus this one fires each script twice per event — the same failure mode documented for Cursor in adapters/cursor/README.md. Merge (do not overwrite) with whatever else lives in settings.json, and keep a .bak-<ts> copy first.",
+  "_comment_placeholder": "REPLACE_WITH_AGENT_ROOT must be substituted with the WSL path of the harness root, e.g. ~/harness-devops (wsl.exe -e accepts it directly). The live install on this machine uses ~/harness-devops.",
+  "_comment_session_start": "SessionStart injects the harness contract + a short confirmed-Memory digest as additionalContext, so any workspace (/opt/harness, /srv/acme\\*, ...) starts with the operator's memories loaded and pointed at the single source of truth. Same digest as Cursor: adapters/claude/hooks/harness-session-start.py loads and reuses adapters/cursor/hooks/harness-session-start.py.",
+  "_comment_pre_tool_use": "PreToolUse only DENIES, it cannot rewrite: Claude Code has no `updated_input` equivalent, so unlike Cursor (which rewrites Shell commands into `wsl.exe -e bash -lc ...`) this hook blocks a command whose first token is powershell/pwsh (or an invoked .ps1) and tells the agent to re-issue it through WSL. Deliberately narrow and fail-open: it never emits `allow` (that would skip the user's approval) and never blocks anything else.",
+  "_comment_no_stop_hook": "There is no Stop hook here on purpose. Cursor's `stop` entry feeds an observe-only cost probe (run-stop-probe.sh); Memory/Knowledge capture is IN-BAND in both tools, so Claude needs no equivalent."
+}

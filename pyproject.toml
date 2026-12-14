@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harness-devops"
+version = "1.0.0"
+description = "HARNESS PRO — personal, agent-agnostic, local-first AI harness."
+requires-python = ">=3.12"
+readme = "README.md"
+
+# Runtime deps are provisioned by core/setup/setup_ext4_runtime.sh
+# (see requirements/retrieval.txt). Kept out of here on purpose: this repo
+# is an installation, not a distributable package.
+
+[tool.setuptools.packages.find]
+include = ["core*", "adapters*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["core", "adapters", "tests"]
+addopts = "-q"

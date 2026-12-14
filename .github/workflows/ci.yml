@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  contrato:
+    name: contrato (gate, instalación, healthcheck)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: deps de desarrollo
+        run: python -m pip install -q -r requirements/dev.txt PyYAML
+      - name: el gate apunta a archivos que existen
+        run: python core/setup/check-tests.py
+      - name: clone sin instalar informa, no falla
+        run: bash core/healthcheck.sh
+      - name: instalación limpia
+        run: bash core/setup/init-install.sh --org CI --work-root "$RUNNER_TEMP/work"
+      - name: healthcheck sin fallos
+        run: bash core/healthcheck.sh
+
+  bateria:
+    name: batería de regresión
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Visible, todavía NO bloqueante. 7 de 40 suites fallan y ninguna por el código:
+    # 4 dependen de datos que nunca viajan (identidad age, share de Windows, workspaces)
+    # y 3 comparan nombres de cliente con literales que el saneo reescribió. El healthcheck
+    # y el gate (job `contrato`) sí son bloqueantes y están en verde.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: cache del runtime y del modelo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/harness-runtime
+            ~/.cache/huggingface
+          key: hf-${{ hashFiles('requirements/retrieval.txt') }}
+      - name: age + venv con retrieval
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          python -m venv ~/.cache/harness-runtime/venv
+          ~/.cache/harness-runtime/venv/bin/pip install -q -r requirements/retrieval.txt -r requirements/dev.txt
+      - name: instalación (la batería asume una instalación viva)
+        run: bash core/setup/init-install.sh --org ACME --work-root "$RUNNER_TEMP/work"
+      - name: batería
+        run: bash adapters/mcp/tests/run_regression_battery.sh
+
+  secretos:
+    name: secretos
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

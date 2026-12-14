@@ -1,0 +1,22 @@
+---
+description: Scripting del harness — POSIX siempre (bash o Python). PowerShell prohibido.
+globs: ["**/*.sh", "**/*.bash", "**/*.py"]
+alwaysApply: false
+---
+
+# Scripting (POSIX only)
+
+Aplica al escribir/editar scripts. Recordá: **PowerShell PROHIBIDO** en todo el flujo
+(incluso lecturas y temporales). Desde un host Windows: `wsl -e bash -lc '<cmd>'`
+(comillas simples: las dobles truncan el payload en el primer espacio interno; el hook
+`force-wsl` re-encoda, pero no dependas de eso). Si ya corrés dentro de WSL/Linux
+(OpenCode, Claude Code en WSL), **no** envuelvas: `bash -lc '<cmd>'` o directo.
+
+| Complejidad | Usar |
+|-------------|------|
+| Glue, env, wrappers, orquestar CLIs, git | **bash** |
+| Lógica, parsing, tests, datos | **Python** (`AGENT_PYTHON`) |
+
+- Sintaxis delicada (heredoc, `$()`, comillas anidadas): escribir un `.sh` temporal y ejecutarlo, no escapar a través del host.
+- Temporales del agente: bash o Python, **fuera** del working tree, borrados en el mismo paso.
+- No introducir Node/Go/etc. para scripting del harness salvo que el proyecto lo exija.

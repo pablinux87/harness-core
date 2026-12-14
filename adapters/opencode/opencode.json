@@ -1,0 +1,14 @@
+{
+  // OpenCode corre DENTRO de WSL → el MCP se lanza nativo (bash), NO wsl.exe
+  // (anidar wsl.exe dentro de WSL se cuelga en las pipes). Si igual corrés
+  // OpenCode desde Windows, reemplazá el command por:
+  //   ["wsl.exe", "-e", "bash", "-c", "exec "${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run.sh""]
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "personal-ai-harness": {
+      "type": "local",
+      "command": ["bash", "-c", "exec "${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run.sh""],
+      "enabled": true
+    }
+  }
+}

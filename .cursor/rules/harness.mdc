@@ -1,0 +1,29 @@
+---
+description: Contrato del harness — leé AGENTS.md antes de actuar; RULES.md cuando el trabajo lo pida. No duplica; apunta.
+alwaysApply: true
+---
+
+# Harness — puerta de entrada (Cursor)
+
+El contrato operativo **vive en el harness**, no acá. Antes de trabajo no trivial:
+
+1. Leé `AGENTS.md` (`AGENT_ROOT/AGENTS.md`) — **cómo operar** (postura, territorio, retrieval).
+2. Leé `RULES.md` (`AGENT_ROOT/RULES.md`) **sólo si** el trabajo toca push/commits remotos,
+   secretos o Vault, deploy/apply, territorio o borrados, o backup. Es 14 KB: no hace falta
+   en cada turno (mismo criterio que `CLAUDE.md`).
+
+`AGENT_ROOT` típico: `~/harness-devops` (`~/harness-devops`).
+
+## No negociables (resumen; el detalle está en AGENTS.md/RULES.md)
+
+- **Ejecución: POSIX** (bash/Python). **PowerShell PROHIBIDO**, sin excepciones. Envolvé con
+  `wsl -e bash -lc '<cmd>'` **sólo** desde un host Windows; si ya corrés en WSL/Linux, directo.
+- **Español** por defecto. **Nunca chino** (caracteres Han), en ningún archivo.
+- **Autonomía por riesgo**: actuar en local reversible; pedir OK en push/deploy/secretos.
+- **Información faltante: preguntar, no adivinar.** Si el hueco cambia el resultado
+  (cliente, ambiente, repo, branch, credencial, alcance), STOP + una pregunta con opciones.
+- **Secretos**: valores nunca en claro (ni chat, ni Knowledge/Memory, ni logs). SoT cifrado `.age`.
+- **Retrieval antes de afirmar** hechos de clientes/proyectos → `harness_retrieval_search`.
+- **Sin atribución de Cursor** en commits/PRs remotos (ver `git-attribution.mdc`).
+
+> Este archivo es un puntero fino a propósito: evita triplicar reglas. La fuente es `AGENTS.md`.

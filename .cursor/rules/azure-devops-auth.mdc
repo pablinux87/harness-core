@@ -1,0 +1,21 @@
+---
+description: Credenciales Azure DevOps API — SIEMPRE desde el Vault (.age), nunca plaintext.
+alwaysApply: true
+---
+
+# Azure DevOps — auth
+
+## Credenciales (Vault, no plaintext)
+
+- SoT: **Vault cifrado** (`vault/artifacts/*.age` + `vault/references/*.yaml`).
+- Descubrir qué existe: `harness_secret_reference_search` (solo metadata, seguro).
+- Obtener valor: autorización explícita + perfil `full` (`harness_secret_retrieve`). En el perfil `assist` no está: consumir con `core/vault/run-with.sh`. Evitar si se puede.
+- Variables: `AZURE_DEVOPS_EXT_PAT` (PAT) + opcional `AZURE_DEVOPS_ORG`.
+- Auth HTTP: Basic (usuario vacío + PAT): `Authorization: Basic base64(:PAT)`.
+- **Nunca** pegar el PAT en rules, chats, `CASO.md`, logs ni repos.
+- `~/.cursor/secrets/` **no** está vacío: puede tener runtime env pre-autorizado (hoy `bitbucket-auth.env`). Para Azure la vía es el Vault; no asumir que no hay acceso.
+
+## Uso
+
+- Preferir scripts/API read-only vía WSL cuando aplique.
+- No borrar proyectos/repos ni mutar ACL/Security sin autorización explícita del usuario.

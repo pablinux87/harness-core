@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "note": "Single source of truth for MCP servers across every agent tool. Edit ONLY here, then run `python3 core/setup/sync-mcp.py --apply`. `--check` reports drift without writing. The renderer maps this neutral shape to each tool's native config.",
+  "servers": {
+    "personal-ai-harness": {
+      "transport": "stdio",
+      "command": "wsl.exe",
+      "args": [
+        "-e",
+        "bash",
+        "-c",
+        "exec \"${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run.sh\""
+      ],
+      "targets": [
+        "cursor",
+        "claude",
+        "antigravity",
+        "opencode-wsl",
+        "opencode-win"
+      ],
+      "overrides": {
+        "opencode-wsl": {
+          "command": "bash",
+          "args": [
+            "-c",
+            "exec \"${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run.sh\""
+          ],
+          "why": "OpenCode runs inside WSL; nesting wsl.exe inside WSL hangs on pipes."
+        }
+      }
+    },
+    "atlassian": {
+      "transport": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "targets": [
+        "cursor",
+        "claude"
+      ],
+      "why": "OAuth interactivo por cliente: sólo Cursor/Claude lo completan. OpenCode/Antigravity no tienen flujo y quedaría 401 silencioso."
+    },
+    "cloudflare-api": {
+      "transport": "stdio",
+      "command": "wsl.exe",
+      "args": [
+        "-e",
+        "bash",
+        "-c",
+        "exec \"${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run-cloudflare.sh\""
+      ],
+      "targets": [
+        "cursor",
+        "claude",
+        "antigravity",
+        "opencode-wsl",
+        "opencode-win"
+      ],
+      "why": "El endpoint exige OAuth; el wrapper stdio renueva el token desde el Vault y rota el refresh. Sin token en el config: seguro de declarar en todas las tools.",
+      "overrides": {
+        "opencode-wsl": {
+          "command": "bash",
+          "args": [
+            "-c",
+            "exec \"${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run-cloudflare.sh\""
+          ],
+          "why": "OpenCode corre dentro de WSL; anidar wsl.exe pierde cwd y se cuelga en pipes."
+        }
+      }
+    },
+    "google-workspace": {
+      "transport": "stdio",
+      "command": "wsl.exe",
+      "args": [
+        "-e",
+        "bash",
+        "-c",
+        "exec \"${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run-google-workspace.sh\""
+      ],
+      "targets": [
+        "cursor",
+        "claude",
+        "antigravity",
+        "opencode-wsl",
+        "opencode-win"
+      ],
+      "why": "Mismo endpoint del hub, pero el bearer vive en el Vault: ningún token en el config. Seguro de declarar en todas las tools.",
+      "overrides": {
+        "opencode-wsl": {
+          "command": "bash",
+          "args": [
+            "-c",
+            "exec \"${AGENT_ROOT:-$HOME/harness-devops}/adapters/mcp/run-google-workspace.sh\""
+          ],
+          "why": "OpenCode corre dentro de WSL; anidar wsl.exe pierde cwd y se cuelga en pipes."
+        }
+      }
+    }
+  }
+}

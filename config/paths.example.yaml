@@ -1,0 +1,22 @@
+# Canonical paths — EJEMPLO. Copialo a config/paths.yaml y ajustá las rutas.
+# `init-install.sh` lo usa si existe; si no, genera uno mínimo.
+version: 1
+phase: "2.4"
+
+territories:
+  agent:
+    wsl: "/opt/harness"
+    role: harness
+    env: AGENT_ROOT
+  knowledge:
+    wsl: "/opt/harness/knowledge"
+    role: markdown_vault_source_of_truth
+    env: AGENT_KNOWLEDGE_ROOT
+  memory:
+    wsl: "/opt/harness/memory"
+    role: structured_memory_subsystem
+    env: AGENT_MEMORY_ROOT
+  working:
+    wsl: "/srv/acme"
+    role: client_data
+    env: AGENT_WORK_ROOT

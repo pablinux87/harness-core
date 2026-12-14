@@ -1,0 +1,38 @@
+---
+description: Nunca atribuir al agente (Cursor o Claude) en commits, PRs ni artefactos subidos a repos remotos.
+alwaysApply: true
+---
+
+# Sin atribución del agente en git / PRs / remotos
+
+**Nunca** incluir Cursor / Cursor Agent / `cursoragent`, ni Claude / Claude Code, ni trailers del IDE/agente en nada que se suba a un remoto (GitHub, Bitbucket, Azure DevOps, GitLab).
+
+Prohibido: `Co-authored-by: Cursor <cursoragent@cursor.com>`, `Co-authored-by: Claude <noreply@anthropic.com>` (Claude Code lo inyecta), `Signed-off-by`, footers que nombren al agente, autores inventados.
+
+> Regla normativa cross-agente: `RULES.md` §12. Este `.mdc` sólo agrega el detalle de detección propio de Cursor.
+## Cómo commitear desde el agente (OBLIGATORIO)
+
+> **Actualizado 2026-12-04, medido en esta máquina.** Cursor inyectaba
+> `Co-authored-by: Cursor <cursoragent@cursor.com>` en `git commit` / `--amend` desde
+> la shell del agente. Con `attribution.attributeCommitsToAgent: false` (y
+> `attributePRsToAgent: false`) ya **no lo hace**: un `git commit -m` en un repo
+> temporal salió con el `%B` limpio. **Claude Code sigue inyectando el suyo.**
+>
+> Es un ajuste del producto, no una garantía: puede volver con una actualización o en
+> otra máquina. Por eso el gate pasa a ser mirar, no confiar:
+
+1. **Verificar siempre antes de push**, sin importar la tool:
+   `git log @{u}..HEAD --format='%B'` y confirmar que **no** aparezca
+   `Co-authored-by`, `cursoragent` ni `claude`. `weekly-versioning.sh` lo hace y aborta
+   el push si encuentra uno.
+2. `git commit` normal es correcto con la inyección desactivada.
+3. **Para reescribir historia** (squash, descartar commits vacíos, corregir un mensaje)
+   usar `git commit-tree` + `git reset --soft <new>`. **`--soft`, nunca `--hard`:** el
+   commit sale del *índice*, así que `--hard` revierte a HEAD los cambios sin stagear de
+   los demás archivos del lote — trabajo que no está en ningún reflog. Staggear cada
+   archivo explícitamente antes de `write-tree`.
+
+## Settings de producto (complemento)
+
+- `~/.cursor/cli-config.json` → `attribution.attributeCommitsToAgent: false`
+- Cursor Settings → Agents / Git & PRs → Attribution OFF.

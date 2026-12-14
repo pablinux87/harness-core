@@ -1,0 +1,36 @@
+# harness-init — qué workspaces están bajo el contrato y cuáles no
+#
+# `discover_targets()` (apply_base.py) deriva los targets del registro de identidad:
+# todo nivel-1 de `AGENT_WORK_ROOT` que sea cliente o área `_org` **y** cuya carpeta
+# exista. Ese conjunto se adopta/refresca con `apply-base.sh --all`.
+#
+# Este archivo registra las EXCEPCIONES, para que "quedó afuera" sea una decisión con
+# motivo y fecha en vez de un olvido. Un workspace excluido:
+#   - no lo toca `apply-base.sh --all`;
+#   - `verify_base.py <path>` lo reporta `info` con el motivo, no `block`;
+#   - si algún día se quiere adoptar, se borra de acá y se corre apply-base.sh.
+#
+# No es una lista de "repos que no nos importan": es la declaración de dónde vive el
+# gobierno de agentes. Un repo con su propio ecosistema maduro tiene su SoT ahí.
+
+version: 1
+
+excluded:
+  CLIENT_9/CLIENT_9-CLIENT_21:
+    decided: 2026-12-04
+    reason: >-
+      Repo productivo con gobierno de agentes propio y maduro: `AGENTS.md` de producto,
+      `CLAUDE.md`, 19 reglas `.cursor/rules/CLIENT_21-*.mdc`, 19 reglas `.claude/rules/`,
+      14 skills `CLIENT_21-*` en `.cursor/skills` y `.claude/skills`, y 5 hooks propios
+      (`.cursor/hooks/*.ps1`). Creado por el equipo de CLIENT_21 (Maximiliano Piccinini,
+      Antonio Poyato, Pablo Ratero) desde 2026-05-20, antes de que este harness
+      existiera, con su propio criterio de "paridad Cursor ↔ Claude".
+    why_not_harness_init: >-
+      Adoptarlo escribiría un `AGENTS.md` de harness y un `.cursor/rules/harness.mdc`
+      arriba de la guía de producto, en un repo que el equipo tendría que commitear.
+      Duplicaría el gobierno en vez de complementarlo, y el bloque base apunta a
+      HARNESS-DEVOPS — ruido para quien trabaja solo en CLIENT_21.
+    revisit_if: >-
+      el equipo de CLIENT_21 pide el contrato del harness, o el repo pasa a manos de
+      CLIENT_28, o se detecta que un agente trabajando ahí violó una regla del
+      contrato (WSL, secretos, atribución) por no heredarlo.

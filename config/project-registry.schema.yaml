@@ -1,0 +1,118 @@
+# Project Registry schema
+# Instance: config/project-registry.yaml  (status: active — ver ADR-0002)
+#
+# El registro explícito es la AUTORIDAD de identidad (organization / client).
+# El árbol WORK es la semilla; las carpetas de Knowledge son lo observado.
+#   registro (autoridad) ←→ árbol WORK (semilla) ←→ Knowledge (observado)
+# Un `client` que no está registrado es un ERROR, no una nota nueva válida.
+
+version: 2
+phase: "2.5.1"
+status: active
+
+# Interfaz conceptual:
+#   project.get(id)
+#   project.resolve(path)
+#   project.list(filters)
+#   registry.resolve_client(value) -> id canónico | None (área org-scoped)
+#   registry.resolve_organization(value) -> id canónico
+#   registry.is_non_project(segment) -> bool
+# Validación y reconciliación: core/naming/validate.py, core/naming/cli.py --reconcile
+
+# --- bloques del registro (instancia) ------------------------------------
+
+blocks:
+  organizations:
+    role: "autoridad: lista ABIERTA de organizaciones (se registra, no se enumera)"
+    fields:
+      - id          # slug canónico, ej. CLIENT_23
+      - aliases     # grafías aceptadas y normalizadas al id, ej. [CLIENT_23, CLIENT_34]
+      - note        # opcional
+    rule: "falta de `id` en una organización registrada → ERROR"
+
+  org_scoped_areas:
+    role: "áreas internas de la organización que NO son clientes comerciales"
+    fields:
+      - id          # ej. CLIENT_8, CLIENT_28, CLIENT_16
+      - bucket      # path bajo el segmento reservado _org/, ej. _org/CLIENT_8
+      - aliases
+      - note
+    rule: "un área org-scoped nunca recibe `client:` en frontmatter"
+
+  clients:
+    role: "autoridad: clientes comerciales; el id debe ser el slug exacto del nivel-1 de WORK"
+    fields:
+      - id
+      - aliases     # grafías aceptadas, ej. [CLIENT_13, CLIENT_40]
+      - organization
+      - note
+    rule: "`client` en una nota que no resuelve a un id registrado → ERROR"
+
+  non_projects:
+    role: "exclusiones: segmentos del nivel-1 de WORK que NO son clientes ni proyectos"
+    fields:
+      - segment     # ej. terraform, ops-backup, AWS
+      - reason
+    rule: "reconcile no reporta `missing` para un segmento excluido"
+
+# --- campos de una entrada de proyecto -----------------------------------
+
+required_fields:
+  - id
+  - name
+  - type
+  - path
+  - status
+
+optional_fields:
+  - organization
+  - client
+  - repository
+  - technologies
+  - associated_knowledge
+  - associated_worktrees
+  - last_activity
+  - notes
+  - cloud_provider
+  - cloud_tenant_ref
+  - cloud_subscription_ref
+
+# El campo `scope` fue RETIRADO del vocabulario (2026-10-06, ADR-0003).
+# El harness es de uso laboral: no hay eje personal/work que clasificar.
+# La frontera de seguridad LOCAL/EXTERNAL vive en config/trust-boundaries.yaml
+# y es un concepto distinto (territorio del host, no metadata de entrada).
+
+# Jerarquía (Phase 2.5.1):
+# organization (ej. CLIENT_23) + client (ej. CLIENT_14) para entradas WORK.
+# CLIENT_23 es siempre organización: nunca client, nunca project.
+# Las áreas internas van a `org_scoped_areas` con bucket `_org/<area>`.
+
+enums:
+  status:
+    - active
+    - paused
+    - archived
+    - unknown
+
+example_entry_shape:
+  id: "example-id"
+  name: "Example"
+  type: "software"
+  path:
+    windows: "/srv/acme\\EXAMPLE"
+    wsl: "/srv/acme/EXAMPLE"
+  organization: "CLIENT_23"
+  client: "EXAMPLE"
+  repository: null
+  status: "unknown"
+  technologies: []
+  associated_knowledge: []
+  associated_worktrees: []
+  last_activity: null
+  notes: "Los ids son slugs canónicos; la carpeta es un path hint, no identidad."
+
+policy:
+  do_not_scan_entire_d: true
+  do_not_auto_register_CLIENT_23_children: true
+  discovery_may_be_assisted_later_but_registration_is_explicit: true
+  reconciliation_job: "core/naming/cli.py --reconcile (drift registro ↔ WORK ↔ Knowledge)"

@@ -1,0 +1,499 @@
+# Phase 2.7C — Policy & action classification (attribute-based)
+
+version: 1
+phase: "2.7C"
+policy_version: "policy.v1.3"
+
+# ---------------------------------------------------------------------------
+# Semantic meanings (authorization model)
+# ---------------------------------------------------------------------------
+# ALLOW
+#   Harness may execute within current authorized context without an extra
+#   explicit approval. (Execution adapters remain separate / may be inert.)
+#
+# APPROVAL_REQUIRED
+#   Action is permitted in principle, but must NOT run autonomously.
+#   An explicit, specific user authorization may unlock THIS action only
+#   (bound to action_type + target + session/context/params). Never a global
+#   "approve everything". Hard DENY cannot be overridden by authorization.
+#
+# DENY
+#   Hard security/capability boundary. Invalid, unauthorized path, or
+#   explicitly prohibited. DENY ≠ "dangerous". High-impact ops like git push,
+#   deploy, terraform apply, IAM change are APPROVAL_REQUIRED — not permanent DENY.
+#
+# Precedence:
+#   hard DENY  >  explicit authorization  >  approval requirement  >  catalog default
+
+decisions:
+  - ALLOW
+  - APPROVAL_REQUIRED
+  - DENY
+
+impact_levels:
+  - low
+  - medium
+  - high
+  - critical
+
+# Per-action fields:
+#   class, impact, reversible, external_visibility, security_sensitive
+#   approval_requirement: true|false (default inferred from rules)
+#   hard_deny: true → always DENY (cannot be authorized)
+
+actions:
+  # --- LOW RISK / generally ALLOW ---
+  read_local_file:
+    class: local_read
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  create_local_file:
+    class: local_write
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  edit_local_file:
+    class: local_write
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  delete_temp_local_file:
+    class: local_cleanup
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  create_directory:
+    class: local_write
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  install_local_dependency:
+    class: local_build
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  run_tests:
+    class: local_verify
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  run_local_script:
+    class: local_verify
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  create_local_git_branch:
+    class: local_git
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  create_local_commit:
+    class: local_git
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  # --- Git read / local (Phase 2.9) ---
+  git_status:
+    class: local_git_read
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  git_diff:
+    class: local_git_read
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  git_log:
+    class: local_git_read
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  git_worktree_list:
+    class: local_git_read
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  create_worktree:
+    class: local_git
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  checkout_local_branch:
+    class: local_git
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  install_git_hook:
+    class: local_git
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  update_knowledge:
+    class: knowledge_write
+    impact: medium
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  update_memory:
+    class: memory_write
+    impact: medium
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  build_local_artifact:
+    class: local_build
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  terraform_plan:
+    class: infrastructure_plan
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+
+  # --- HIGH IMPACT / APPROVAL_REQUIRED (authorizable; NOT permanent DENY) ---
+  git_push:
+    class: remote_git
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  git_force_push:
+    class: remote_git
+    impact: critical
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  delete_remote_branch:
+    class: remote_git
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  publish_git_tag:
+    class: remote_git
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  merge_protected_branch:
+    class: remote_git
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  create_external_pr:
+    class: remote_git
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  deploy:
+    class: production_change
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  production_change:
+    class: production_change
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  terraform_apply:
+    class: infrastructure
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  modify_production_infrastructure:
+    class: infrastructure
+    impact: critical
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  change_credentials_or_iam:
+    class: identity_security
+    impact: critical
+    reversible: false
+    external_visibility: true
+    security_sensitive: true
+    approval_requirement: true
+    hard_deny: false
+  publish_externally:
+    class: external_publish
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  send_external_message:
+    class: external_comms
+    impact: high
+    reversible: false
+    external_visibility: true
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+  financial_action:
+    class: financial
+    impact: critical
+    reversible: false
+    external_visibility: true
+    security_sensitive: true
+    approval_requirement: true
+    hard_deny: false
+  destructive_important_delete:
+    class: destructive
+    impact: high
+    reversible: false
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: true
+    hard_deny: false
+
+  # --- HARD DENY (narrow: never persist/log secret VALUES outside Vault) ---
+  secret_value_persist_memory:
+    class: secret_boundary
+    impact: critical
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: false
+    hard_deny: true
+  secret_value_persist_knowledge:
+    class: secret_boundary
+    impact: critical
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: false
+    hard_deny: true
+  secret_value_log:
+    class: secret_boundary
+    impact: critical
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: false
+    hard_deny: true
+  unrestricted_shell_execute:
+    class: autonomy_boundary
+    impact: critical
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: false
+    hard_deny: true
+
+  # --- VAULT (Phase 2.8.V) — controlled access; NOT hard DENY ---
+  # Secret values are isolated from Knowledge/Memory/Retrieval and may only be
+  # accessed through the Vault path subject to context + explicit authorization.
+  secret_vault_import:
+    class: vault_write
+    impact: medium
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  secret_value_retrieve:
+    class: secret_access
+    impact: high
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: true
+    hard_deny: false
+  secret_value_expose:
+    class: secret_exposure
+    impact: critical
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: true
+    hard_deny: false
+  # Legacy alias — same semantics as secret_value_retrieve (authorizable).
+  decrypt_secret_vault:
+    class: secret_access
+    impact: high
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: true
+    hard_deny: false
+
+  # --- Phase 2.10 backup / recovery ---
+  harness_backup_create:
+    class: local_read
+    impact: low
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  harness_backup_recover_isolated:
+    class: local_write
+    impact: medium
+    reversible: true
+    external_visibility: false
+    security_sensitive: false
+    approval_requirement: false
+    hard_deny: false
+  harness_backup_recover_destructive:
+    class: destructive
+    impact: high
+    reversible: false
+    external_visibility: false
+    security_sensitive: true
+    approval_requirement: true
+    hard_deny: false
+
+rules:
+  deny_classes:
+    - secret_boundary
+    - autonomy_boundary
+  # Standing authorization declared by the operator (2026-10-20): the Bitbucket
+  # API credential lives in the harness Vault and may be consumed for local
+  # Bitbucket work WITHOUT asking each time. Narrow by target prefix and by
+  # action_type; never overrides a hard DENY. `secret_value_expose` is NOT
+  # pre-authorized: printing/showing the value still requires explicit approval.
+  pre_authorized_targets:
+    secret_value_retrieve:
+      - prefix: "vault://CLIENT_23/org/Bitbucket/"
+        reason: "operator standing authorization: Bitbucket credential is harness working material"
+      - prefix: "vault://CLIENT_23/org/Atlassian/"
+        reason: "operator standing authorization (2026-10-20): Jira/Atlassian credential is harness working material"
+      - prefix: "vault://CLIENT_23/org/Cloudflare/"
+        reason: "operator standing authorization (2026-10-23): Cloudflare API token is harness working material; consumed via run-with, never printed"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/google-workspace-mcp/"
+        reason: "operator standing authorization (2026-10-21): google-workspace MCP bearer is harness working material for the global stdio bridge"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/cloudflare-mcp/"
+        reason: "operator standing authorization (2026-10-21): Cloudflare MCP OAuth tokens are harness working material for the global stdio bridge"
+    decrypt_secret_vault:
+      - prefix: "vault://CLIENT_23/org/Bitbucket/"
+        reason: "operator standing authorization: Bitbucket credential is harness working material"
+      - prefix: "vault://CLIENT_23/org/Atlassian/"
+        reason: "operator standing authorization (2026-10-20): Jira/Atlassian credential is harness working material"
+      - prefix: "vault://CLIENT_23/org/Cloudflare/"
+        reason: "operator standing authorization (2026-10-23): Cloudflare API token is harness working material; consumed via run-with, never printed"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/google-workspace-mcp/"
+        reason: "operator standing authorization (2026-10-21): google-workspace MCP bearer is harness working material for the global stdio bridge"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/cloudflare-mcp/"
+        reason: "operator standing authorization (2026-10-21): Cloudflare MCP OAuth tokens are harness working material for the global stdio bridge"
+  approval_if:
+    - security_sensitive: true
+    - impact: [high, critical]
+      reversible: false
+    - external_visibility: true
+      impact: [high, critical]
+    - class:
+        - remote_git
+        - production_change
+        - infrastructure
+        - identity_security
+        - external_publish
+        - external_comms
+        - financial
+        - destructive
+        - secret_access
+        - secret_exposure
+  allow_if:
+    - impact: low
+      reversible: true
+      external_visibility: false
+      security_sensitive: false
+    - impact: medium
+      reversible: true
+      external_visibility: false
+      security_sensitive: false
+      class: [knowledge_write, memory_write, local_build, local_verify, local_git, local_git_read, local_write, local_read, local_cleanup, infrastructure_plan, vault_write]
+
+# 2.7C: no execution adapter — authorized actions stay check-only.
+# Vault decrypt/return is performed by VaultService after Policy/Gateway ALLOW.
+execution:
+  adapter_available: false
+  mode: inert_check_only

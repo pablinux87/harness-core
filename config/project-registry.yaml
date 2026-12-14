@@ -1,0 +1,28 @@
+# Project Registry — ejemplo (sintético).
+#
+# El registry real es la autoridad de identidad de una instalación y vive sólo ahí.
+# Este archivo da forma válida para arrancar: reemplazalo con el tuyo
+# (`bash core/setup/init-install.sh` genera uno vacío).
+
+version: 1
+status: active
+updated: 2026-01-01
+
+organizations:
+  ACME:
+    name: ACME
+    work_dir: "/srv/acme"
+
+clients:
+  NORTHWIND:
+    organization: ACME
+  GLOBEX:
+    organization: ACME
+
+projects:
+  Alpha:
+    client: NORTHWIND
+    repositories: [repo-alpha]
+  Beta:
+    client: GLOBEX
+    repositories: [repo-beta]

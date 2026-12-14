@@ -1,0 +1,182 @@
+# Phase 2.10 — Backup / Recovery configuration
+# Local-first; compatible with future 2.11 Packaging / Bootstrap.
+# Private age identity is NEVER included in the primary archive.
+
+version: 1
+phase: "2.10"
+schema_version: "backup.v1"
+
+# Default destination (WSL). Override: AGENT_BACKUP_ROOT or --dest
+# Sibling of the harness root preferred so backups are not nested inside the archive source.
+destination:
+  default_relative_to_agent_parent: "BACKUPS/harness"
+  # Resolved: $(dirname AGENT_ROOT)/BACKUPS/harness
+
+tiers:
+  1_irreplaceable:
+    description: "Cannot reasonably regenerate; required for reconstruction"
+    components:
+      - knowledge
+      - memory
+      - agent_contracts
+      - agent_config
+      - agent_scripts
+      - agent_docs
+      - agent_prompts_skills_workflows
+      - agent_requirements
+      - vault_artifacts
+      - vault_references
+      - vault_recipient_pub
+      - vault_readme
+  2_rebuildable_useful:
+    description: "Derived; optional for faster recovery; must have rebuild path"
+    components:
+      - retrieval_indexes
+    default_include: false
+  3_rebuildable:
+    description: "Regenerate from deps / installers; exclude from primary backup"
+    components:
+      - python_venv
+      - model_cache
+      - runtime_ext4_cache
+  4_evidence:
+    # Sin componente in-tree desde el archivado del 2026-10-07: `reconciliation/` ya no
+    # existe en el repo (vive en D:\BACKUPS\harness\evidence-2026-10-07). El archivo seguía
+    # pidiendo un árbol inexistente en CADA backup; ahora es opt-in explícito
+    # (--with-reconciliation) en vez de ruido por defecto.
+    description: "Historic reconciliation evidence; archived out of the repo (2026-10-07)"
+    components:
+      - reconciliation
+    default_include: false
+
+# Paths relative to AGENT_ROOT unless noted
+include:
+  agent:
+    - "AGENTS.md"
+    - "README.md"
+    - "RULES.md"
+    - "ARCHITECTURE.md"
+    - "MEMORY.md"
+    - "RETRIEVAL.md"
+    - "KNOWLEDGE.md"
+    - "pyproject.toml"
+    - "core"
+    - "adapters"
+    - "config"
+    - "docs"
+    - "skills"
+    - "requirements"
+    - "vault"
+    - "tests"
+  knowledge:
+    # Knowledge vault (SoT humana). Memory ya NO vive acá — ver `memory`.
+    root_env: AGENT_KNOWLEDGE_ROOT
+  memory:
+    # Memory subsystem — root propio, fuera de knowledge. Ver MEMORY.md.
+    root_env: AGENT_MEMORY_ROOT
+  # La clave que el código lee es `reconciliation` (core/backup/plan.py,
+  # `include_cfg.get("reconciliation")`). Antes decía `evidence:`, que ninguna línea leía.
+  reconciliation:
+    - "reconciliation"
+
+exclude_globs:
+  - reason: "Python bytecode"
+    patterns:
+      - "**/__pycache__/**"
+      - "**/*.py[cod]"
+      - "**/*.egg-info/**"
+  - reason: "Legacy / regenerable Python venv under the harness root"
+    patterns:
+      - "**/.venv/**"
+  - reason: "Derived retrieval indexes (rebuild via knowledge index)"
+    patterns:
+      - "**/data/indexes/**"
+  - reason: "Embedding model cache (downloadable / regenerable)"
+    patterns:
+      - "**/data/model_cache/**"
+  - reason: "Derived session cost metrics (Phase 2.12.0 observe-only; disposable, no rebuild path needed)"
+    patterns:
+      - "**/data/sessions/**"
+  - reason: "Per-install probe fingerprint key (secret; must never enter a backup archive)"
+    patterns:
+      - "**/.probe_key"
+  - reason: "Nested previous backups"
+    patterns:
+      - "**/data/backups/**"
+  - reason: "Runtime logs (not required for reconstruction; may contain operational noise)"
+    patterns:
+      - "**/logs/**"
+  - reason: "OS junk"
+    patterns:
+      - "**/Thumbs.db"
+      - "**/.DS_Store"
+      - "**/Desktop.ini"
+  - reason: "Private age identity must never enter primary archive"
+    patterns:
+      - "**/identity.txt"
+      - "**/*.age.key"
+      - "**/vault/identity.txt"
+      - "**/vault/identity.key"
+  - reason: "Git metadata optional; repos under CLIENT_23 are out of scope"
+    patterns:
+      - "**/.git/**"
+
+vault_identity:
+  # Canonical identity lives under the harness vault and is versioned in the private
+  # harness repo (ADR-0001). backup.v1 keeps its own posture: the PRIMARY archive does
+  # NOT include it — recovery goes through the external channel (1Password).
+  strategy: separate_secure_channel
+  included_in_primary_archive: false
+  # Canonical path (actually pinned via AGENT_VAULT_IDENTITY); presence probe only
+  canonical_path: "vault/identity.txt"
+  # Recovery copy — external, operator-managed; NOT a second live identity.
+  # Dos Document, ambos en el vault `Employee` (tipo PERSONAL = privado, un solo dueño):
+  #   general (abre secrets/env/*.age)   -> item 7c7kjzvxmczietlw5fzevwszzq
+  #   del Vault (abre vault/artifacts/*) -> item ouo7ca6el2lp4xnn4nsyhpiha4 (vault-identity.txt)
+  # Verificados por round-trip byte a byte el 2026-10-16. Referencias, no secretos.
+  recovery_channel: "1Password Personal -> Document (age identity)"
+  env: AGENT_VAULT_IDENTITY
+  # EXCEPCIÓN ADR-0001 (2026-09-29): el repo privado del harness versiona la
+  # identidad en HARNESS-DEVOPS/vault/identity.txt. backup.v1 mantiene su postura: el
+  # archive principal NO la incluye. Ver docs/adr/ADR-0001-*.md
+  in_private_git_repo: true
+  note: >
+    Encrypted vault artifacts CANNOT be decrypted without the private age identity.
+    Identity never enters Knowledge, Memory, logs or WORK repos.
+    Primary archive excludes it; recovery is the external channel (ADR-0001).
+    SEGUNDA identidad (addendum ADR-0001, 2026-10-16): la general del operador vive
+    versionada en secrets/identity.txt y abre secrets/env/*.age. También queda fuera
+    del archive (globs **/identity.txt). Ojo: por ser la llave GENERAL, quien lea el
+    repo privado puede abrir además el material de cliente cifrado con ella.
+    Ninguno de los dos paths lo lee el código (esto es registro, no configuración):
+    el gate real de la invariante es core/vault/tests/test_identity_recovery.py.
+
+retrieval_rebuild:
+  command_hint: "python -m core.retrieval.cli index --force"
+  test_embed_hint: "python -m core.retrieval.cli index --force --test-embed"
+  requires_model_download_if_local_only_cache_missing: true
+  source_of_truth:
+    - knowledge_markdown
+    - memory_markdown
+    - config/retrieval.yaml
+
+out_of_scope:
+  - "/srv/acme"
+  - "D:/PROJECTS"
+  - "external cloud sync"
+  - "scheduled daemon"
+
+integrity:
+  algorithm: sha256
+  require_archive_verify: true
+  require_manifest: true
+
+recovery:
+  default_mode: isolated
+  allow_overwrite_active: false
+  isolated_parent_hint: "/tmp/harness-recovery"
+
+policy:
+  backup_create_action: harness_backup_create
+  recover_isolated_action: harness_backup_recover_isolated
+  recover_destructive_action: harness_backup_recover_destructive

@@ -1,0 +1,120 @@
+# Phase 2.4 production retrieval configuration.
+# Paths are overridable via env: AGENT_ROOT, AGENT_KNOWLEDGE_ROOT, AGENT_INDEX_ROOT, AGENT_MODEL_CACHE.
+
+version: 1
+phase: "2.4"
+status: production_foundation
+
+interface: "retrieval.search(query, filters=None, options=None)"
+
+# Defaults are placeholders for this machine; override via env for portability.
+paths:
+  knowledge_root_env: AGENT_KNOWLEDGE_ROOT
+  index_root_env: AGENT_INDEX_ROOT
+  model_cache_env: AGENT_MODEL_CACHE
+  # Relative fallback resolves against AGENT_ROOT when env unset. In practice
+  # harness_env.sh sets AGENT_INDEX_ROOT to the ext4 runtime root (fast);
+  # this relative default only applies to bare invocations without harness_env.
+  index_root_relative: "data/indexes"
+  model_cache_relative: "data/model_cache"
+
+keyword:
+  backend: sqlite_fts5
+  enabled: true
+  db_filename: "keyword.sqlite"
+
+vector:
+  backend: lancedb
+  enabled: true
+  dirname: "lancedb"
+  table_name: "chunks"
+
+embedding:
+  provider: sentence_transformers
+  model_id: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  dimensions: 384
+  batch_size: 32
+  local_only: true
+
+chunking:
+  max_chars: 1200
+  overlap_chars: 120
+
+hybrid:
+  rrf_k: 60
+  default_top_k: 20
+
+# Contexto resuelto → reordena, no excluye. Un filtro duro sobre un campo que
+# el corpus no llena devuelve 0 y se lee como "no hay evidencia" (ADR-0004).
+# `filters` explícitos del llamador siguen siendo duros.
+scoping:
+  weights:
+    client: 1.0
+    project: 0.6
+    repository: 0.5
+    organization: 0.25
+    tags: 0.3
+  global_bonus: 0.4    # nota sin cliente = conocimiento de CLIENT_28
+  overfetch: 4         # pool = top_k * overfetch antes de reordenar
+  max_fetch: 240
+
+query_expansion:
+  enabled: false
+  provider: none   # none | deterministic
+  max_terms: 3
+
+context:
+  candidate_k: 25
+  max_chunks: 8
+  token_budget: 1800
+
+index_policy:
+  default_keyword: true
+  default_semantic: true
+  # Never index ciphertext / secret values
+  skip_globs:
+    - "**/*.age"
+    - "**/05-Secrets/*.age"
+  skip_note_types_for_semantic_body:
+    - secret_reference
+  forbidden_frontmatter_value_keys:
+    - token
+    - password
+    - secret
+    - api_key
+    - plaintext
+    - value
+
+modes:
+  keyword:
+    enabled: true
+  semantic_vector:
+    enabled: true
+  graph:
+    enabled: false   # future
+
+ranking:
+  algorithm: rrf
+  goal: "relevance + precision + token_efficiency + traceability"
+
+context_pack:
+  anti_pattern: "dump_entire_vault"
+
+backends:
+  selected:
+    keyword: sqlite_fts5
+    vector: lancedb
+  experimental_not_default:
+    - qdrant_edge
+  not_selected:
+    - pgvector
+    - docker_qdrant_server
+
+auto_ingest:
+  full_knowledge_vault: false
+  CLIENT_23: false
+
+notes:
+  - "Markdown under knowledge_root is Source of Truth."
+  - "Indexes under index_root are derived and disposable."
+  - "Do not auto-index the full vault in Phase 2.4."

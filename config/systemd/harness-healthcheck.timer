@@ -1,0 +1,17 @@
+[Unit]
+Description=HARNESS - healthcheck semanal, 30 min antes del versionado
+Documentation=file:%h/harness-devops/core/healthcheck.sh
+
+# Viernes 14:30, media hora antes de `harness-weekly-versioning` (15:00). El orden
+# importa: el snapshot se toma con el veredicto reciente a la vista.
+#
+# 15:00 y no 19:00 porque la maquina puede estar apagada a la tarde-noche; 15:00 cae
+# dentro del horario en que el operador la usa. `Persistent=true` cubre el caso de que
+# igual este apagada: corre al encender.
+[Timer]
+OnCalendar=Fri 14:30 America/Argentina/Buenos_Aires
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

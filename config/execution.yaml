@@ -1,0 +1,66 @@
+# Execution preferences (Phase 2.2+)
+# Operational convention: WSL/bash only. PowerShell and cmd are forbidden —
+# no exceptions (AGENTS.md "Execution", RULES.md §5). Not a soft preference.
+
+version: 2
+phase: "2.2"
+
+default_shell: wsl_bash
+default_runtime:
+  - wsl
+  - bash
+  - linux_cli
+
+prefer:
+  - bash
+  - wsl
+  - local_cli
+  - linux_cli_tools
+
+forbidden_shells:
+  - powershell
+  - cmd
+
+shell_rule: |
+  Every command runs via `wsl -e bash -lc "<cmd>"`. No PowerShell or cmd reads,
+  checks, one-liners or `.ps1` files, even when a step seems impossible from WSL:
+  in that case run the step on the host/WSL side, not in Windows shell.
+
+git:
+  local_branch_and_commit: autonomous_when_in_scope
+  push_and_protected_merge: approval_required
+
+worktrees:
+  status: implemented        # git.v1: list/create/remove, Policy-gated
+  auto_create: false         # creation is explicit, never implicit
+
+indexing:
+  # DECLARACIONES, no enforcement: ningún .py/.sh lee estas claves (verificado
+  # 2026-10-16 con `git log -S` sobre toda la historia). La protección real es
+  # RULES.md §2 (no escanear/ingerir un árbol sin request que lo nombre) y §3
+  # (bulk-ingest → aprobación, por ESCALA). No confiar en esta lista como gate.
+  #
+  # `auto_index_CLIENT_23` se retiró el 2026-10-16: nombraba el eje PERSONAL/WORK
+  # retirado (ADR-0004). Hoy el árbol de clientes se gatea por escala, como
+  # cualquier otra ruta de esta máquina.
+  recursive_scan_d_drive: false
+  auto_ingest_legacy: false
+
+providers:
+  litellm: not_configured
+  opencode: not_configured
+  atlassian: not_configured
+
+# Regenerable fast runtime (Phase 2.7F) — Python/ML on WSL ext4, not on /mnt/d 9p.
+# Code/config remain under AGENT_ROOT (~/harness-devops). See docs/runtime/EXT4_RUNTIME.md.
+fast_runtime:
+  enabled: true
+  env_runtime_root: AGENT_RUNTIME_ROOT
+  env_python: AGENT_PYTHON
+  env_model_cache: AGENT_MODEL_CACHE
+  setup_script: core/runtime/setup_ext4_runtime.sh
+  legacy_venv_rollback: "${AGENT_ROOT}/.venv"
+  prewarm_env: HARNESS_PREWARM
+  notes:
+    - "Do not hardcode user home paths."
+    - "Legacy /opt/harness\\.venv is kept for rollback; prefer AGENT_RUNTIME_ROOT/venv."

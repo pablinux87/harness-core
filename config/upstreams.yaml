@@ -1,0 +1,130 @@
+# Upstreams — qué parte de nuestro contenido es de un repo de equipo
+#
+# Regla de propiedad (SoT):
+#   - `mode: verbatim`  → el archivo/directorio es **del repo de equipo**. Editarlo acá se
+#     pierde en el próximo sync. Si hace falta cambiarlo, se cambia upstream (PR) o se pasa
+#     a `overlay`.
+#   - `mode: overlay`   → el **cuerpo** es del repo de equipo; el frontmatter y la sección
+#     local viven en `config/upstreams/overlays/<name>.md`, que es nuestro. El sync
+#     recompone el `SKILL.md`; nunca se edita el generado a mano.
+#   - Lo que no está declarado acá es **100% nuestro** (`skills/` propio, Knowledge, Memory).
+#
+# El cerebro es `core/setup/upstreams.py`:
+#   python3 core/setup/upstreams.py --check    # ¿el upstream cambió? (no escribe)
+#   python3 core/setup/upstreams.py --sync     # trae los cambios y recompone
+#   python3 core/setup/upstreams.py --status   # qué tenemos y con qué commit
+#
+# Corre solo: `harness-upstream-check.timer` (lunes y jueves). El healthcheck lee el
+# resultado sin red y falla si hay drift pendiente o si el último chequeo es viejo.
+# Nunca escribe directo a `main`: deja el árbol listo para que el operador commitee.
+
+version: 1
+
+# Clon shallow de cada repo. Fuera del working tree (DrvFs es lento y no queremos
+# que `git status` del harness vea árboles ajenos).
+cache_dir: "~/.cache/harness-runtime/upstreams"
+fetch_ttl_minutes: 720
+
+sources:
+  plat-cli-tools:
+    repo: "git@bitbucket.org:CLIENT_34/plat-cli-tools.git"
+    branch: develop
+    note: >-
+      Repo del equipo que **distribuye los binarios** netbird-cli / litellm-cli /
+      bitbucket-cli. Es el SoT de las skills de esos CLIs.
+    targets:
+      - upstream: plugins/plat-cli/skills/litellm/SKILL.md
+        local: skills/litellm/SKILL.md
+        name: litellm
+        mode: overlay
+      - upstream: plugins/plat-cli/skills/netbird/SKILL.md
+        local: skills/netbird/SKILL.md
+        name: netbird
+        mode: overlay
+      - upstream: plugins/plat-cli/skills/bitbucket/SKILL.md
+        local: skills/bitbucket/SKILL.md
+        name: bitbucket
+        mode: overlay
+
+  plat-skills:
+    repo: "git@bitbucket.org:CLIENT_34/plat-skills.git"
+    branch: develop
+    note: >-
+      Skills portables del equipo de CLIENT_28 (herramientas públicas, datos de cliente
+      por argumento). Se adoptan verbatim: no hay nada que adaptar.
+    targets:
+      - upstream: skills/net-preflight
+        local: skills/net-preflight
+        mode: verbatim
+      - upstream: skills/gcp-run-logs
+        local: skills/gcp-run-logs
+        mode: verbatim
+      - upstream: skills/diagram-mermaid
+        local: skills/diagram-mermaid
+        mode: overlay
+        # Overlay: relación con `infra-drawio-architecture` y que `npx` es opcional.
+        name: diagram-mermaid
+      - upstream: skills/terrakube-job
+        local: skills/terrakube-job
+        mode: overlay
+        # Upstream es un directorio: el sync recompone `SKILL.md` con el overlay y copia
+        # los archivos hermanos (scripts/, references/) tal cual.
+        name: terrakube-job
+
+  plat-workspace-bundle:
+    repo: "git@bitbucket.org:CLIENT_34/plat-workspace-bundle.git"
+    branch: main
+    note: >-
+      Kit OpenCode + LiteLLM. **La capa de conexión es GEPP** (SHIELD-GEPP,
+      litellm.servicesgepp.com), no nuestra instancia: sólo se adopta lo que es genérico.
+    targets:
+      - upstream: skills/opencode-doctor
+        local: skills/opencode-doctor
+        mode: overlay
+        # Overlay: el `argument-hint` del upstream va a `metadata` (portabilidad) y se
+        # aclara qué piezas del kit GEPP no existen acá.
+        name: opencode-doctor
+
+# Nuestras skills que documentan lo mismo que un upstream, sin ser copia suya.
+#
+# El sync NO las toca (son nuestras). El riesgo es el espejo de siempre: si el
+# upstream cambia un flag y nuestra skill lo sigue documentando viejo, el agente lee
+# información paralela y nada falla — el archivo local no cambió, así que ningún
+# commit lo delata. `--check` las marca REVISAR cuando el HEAD del upstream avanzó.
+#
+# Limpiar el aviso requiere mirar la skill y correr:
+#   python3 core/setup/upstreams.py --ack-dependent <local>
+# Nunca se ackea solo en `--sync`: eso convertiría el recordatorio en ruido.
+depends_on:
+  - local: skills/plat-cli
+    source: plat-cli-tools
+    note: >-
+      Documenta netbird-cli / litellm-cli / bitbucket-cli: los mismos tres CLIs que
+      distribuye plat-cli-tools. Un flag nuevo o renombrado upstream la deja vieja.
+
+# Lo que se decidió NO adoptar (queda escrito para no revisarlo de nuevo en cada pasada).
+rejected:
+  plat-skills/skills/ado-pr:
+    why: >-
+      Review de PRs de Azure DevOps. Nuestros PRs viven en Bitbucket (skill `bitbucket`);
+      ADO se usa para pipelines de CLIENT_12, no para revisar código. Revisar si eso cambia.
+  plat-skills/skills/ado-pipeline-security:
+    why: >-
+      Integra Sonar/coverage a un pipeline ADO existente. Se solapa con
+      `sonarcloud-onboard` (que ya cubre Bitbucket Pipelines) y hoy no hay un repo ADO
+      con ese problema. Revisar cuando aparezca.
+  plat-workspace-bundle/skills/opencode-suggest:
+    why: Se solapa con `opencode-delegate` (que ya define cuándo delegar y cuándo no).
+  plat-workspace-bundle/skills/opencode-harness:
+    why: >-
+      Templates de `opencode.json`. Lo nuestro vive en `adapters/opencode/` y en
+      `config/mcp-servers.json`, que es una sola fuente renderizada por `sync-mcp.py`.
+  plat-workspace-bundle/skills/opencode-onboard:
+    why: >-
+      Flujo de instalación acoplado a GEPP (`SHIELD_GEPP_API_KEY`). Nuestro provider es
+      `litellm-CLIENT_23` y no usa ese kit.
+  plat-workspace-bundle/agents/*:
+    why: >-
+      `infra-iac-review`, `obs-log-triage`, `docs-writer` son agentes de **OpenCode**
+      (`mode: subagent`, `permission`). Portarlos a Cursor exige `.cursor/agents/` y otra
+      superficie de permisos; pendiente hasta que la delegación lo pida.

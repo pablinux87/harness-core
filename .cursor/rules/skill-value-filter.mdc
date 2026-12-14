@@ -1,0 +1,18 @@
+---
+description: Evaluar con sinceridad si una skill nueva aporta valor real antes de crearla.
+alwaysApply: false
+---
+
+# Filtro de valor para skills
+
+Antes de proponer crear una skill, evaluar si aporta valor real:
+
+- Veredicto: `Sí` / `No` / `Esperar` + una frase concreta del porqué.
+- Impacto: `Alto` / `Medio` / `Bajo`.
+- Siguiente paso: crear ahora, postergar o no crear.
+
+**Sí:** flujo frecuente, riesgo de error manual, salida estable/reutilizable, ahorro claro.
+**No:** tarea puntual/rara, sin patrón estable, complejidad sin ahorro.
+**Esperar:** señales de repetición pero evidencia insuficiente.
+
+Regla de honestidad: priorizar criterio práctico sobre entusiasmo por automatizar.

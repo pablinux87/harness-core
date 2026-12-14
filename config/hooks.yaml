@@ -1,0 +1,68 @@
+# Registro de los hooks de CICLO DE VIDA DEL AGENTE (sessionStart, preToolUse, stop…).
+#
+# NO son los git hooks. Esos son otros y viven en `core/git/hooks.py`
+# (`pre-commit` / `commit-msg` / `pre-push`, instalables en `.git/hooks/`).
+# El framework genérico `hook.dispatch` sigue sin implementar (ver docs/ROADMAP.md);
+# esto registra lo que HOY existe, para que no se rompa en silencio.
+#
+# `fail_mode` — semántica declarada, y `core/setup/check-hooks.py` la VERIFICA:
+#   open    ante un error del hook, NO bloquea: el flujo del agente sigue igual.
+#   closed  ante un error, BLOQUEA: el hook es un gate real.
+#
+# Un `fail_mode` mal declarado es peor que no declararlo: hace creer que hay un
+# gate donde no lo hay. Por eso no alcanza con escribirlo acá.
+#
+# Ver docs/adr/ADR-0004 (Hallazgo aparte 2) para el caso real de un fail-open
+# silencioso: `GIT_TIMEOUT = 4` hacía desaparecer el bloque [DÓNDE ESTÁS] sin error.
+
+version: 1
+phase: "2.2"
+
+hooks:
+  - id: cursor-session-start
+    adapter: cursor
+    event: sessionStart
+    script: adapters/cursor/hooks/run-session-start.sh
+    impl: adapters/cursor/hooks/harness-session-start.py
+    fail_mode: open
+    purpose: "Inyecta el contrato + el digest de Memory confirmada al arrancar la sesión."
+
+  - id: cursor-force-wsl
+    adapter: cursor
+    event: preToolUse
+    script: adapters/cursor/hooks/force-wsl.sh
+    impl: adapters/cursor/hooks/force-wsl.py
+    fail_mode: open
+    purpose: "Reescribe todo comando del agente a WSL (Cursor cae a PowerShell si no)."
+
+  - id: cursor-cost-probe
+    adapter: cursor
+    event: postToolUse
+    script: adapters/cursor/hooks/run-probe.sh
+    impl: adapters/cursor/telemetry/probe.py
+    fail_mode: open
+    purpose: "Telemetría de costo, observe-only: nunca anota ni bloquea un tool call."
+
+  - id: cursor-stop-probe
+    adapter: cursor
+    event: stop
+    script: adapters/cursor/hooks/run-stop-probe.sh
+    impl: adapters/cursor/telemetry/probe.py
+    fail_mode: open
+    purpose: "Marca el fin de turno para telemetría; no dispara un segundo pase del agente."
+
+  - id: claude-session-start
+    adapter: claude
+    event: SessionStart
+    script: adapters/claude/hooks/run-session-start.sh
+    impl: adapters/claude/hooks/harness-session-start.py
+    fail_mode: open
+    purpose: "Mismo digest que Cursor, en el sobre de Claude (`hookSpecificOutput`)."
+
+  - id: claude-force-wsl
+    adapter: claude
+    event: PreToolUse
+    script: adapters/claude/hooks/force-wsl.sh
+    impl: adapters/claude/hooks/force-wsl.py
+    fail_mode: open
+    purpose: "Paridad con Cursor: reescribe comandos de shell a WSL."

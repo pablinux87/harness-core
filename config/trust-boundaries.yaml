@@ -1,0 +1,50 @@
+# Trust boundary configuration.
+# Operational detail: RULES.md §4
+#
+# 2026-10-16: se eliminó el eje PERSONAL/WORK. Este harness es de trabajo; no hay un
+# tier personal separado del laboral (dos memory records del 2026-10-06 ya lo habían
+# decidido para Knowledge). Quedan DOS territorios: LOCAL y EXTERNAL. Sólo EXTERNAL
+# gatea por sí mismo; lo LOCAL se gatea por impacto (RULES.md §3), no por carpeta.
+# Ver docs/adr/ADR-0004-el-eje-personal-work-se-elimina.md
+
+version: 2
+phase: "2.2"
+
+boundaries:
+  LOCAL:
+    description: "Todo lo que vive en esta máquina, bajo control del operador"
+    includes:
+      # Comillas SIMPLES a proposito: en YAML, una comilla doble interpreta `\`
+      # como escape, y `\H` es invalido (el archivo no parsea) mientras `\ `
+      # es valido y se COME la barra en silencio. Con comilla simple la ruta
+      # queda literal. Regresion: `python -c "import yaml;yaml.safe_load(...)"`.
+      - '~/harness-devops'
+      - '~/harness-devops/knowledge'
+      - 'D:\CLIENT_23'
+      - 'D:\PROJECTS'
+      - 'D:\COURSES'
+      - 'D:\TOOLS'
+    notes:
+      - 'Otras carpetas bajo D:\ son locales, pero legacy/existing hasta que se registren.'
+      - "Entre dos rutas LOCAL no hay frontera que cuidar: el gate es el impacto de la acción."
+
+  EXTERNAL:
+    description: "Fuera del plano de control local"
+    examples:
+      - remotes
+      - saas
+      - email
+      - cloud_apis
+      - public_repos
+      - third_party_agents
+    policy:
+      high_impact_requires_approval: true
+
+context_labels:
+  - LOCAL
+  - EXTERNAL
+
+backup:
+  may_include_client_trees: true
+  backup_is_not_publication: true
+  backup_is_not_sync: true
