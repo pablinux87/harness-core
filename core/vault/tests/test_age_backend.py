@@ -113,7 +113,7 @@ def main() -> int:
             plain = root / "plain.txt"
             plain.write_bytes(secret)
             art2 = root / "from_age.age"
-            proc = subprocess.run([age, "-R", recipient, "-o", str(art2), str(plain)],
+            proc = subprocess.run([age, "-r", recipient, "-o", str(art2), str(plain)],
                                   capture_output=True, check=False)
             if proc.returncode == 0:
                 check("backend descifra un artifact del binario age",
