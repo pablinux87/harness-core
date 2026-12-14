@@ -94,13 +94,26 @@ def paso_venv(runtime: Path, *, dry: bool) -> tuple[Path, bool]:
         return py, True
     print(f"    creando el runtime en {runtime/'venv'}")
     runtime.mkdir(parents=True, exist_ok=True)
-    r = subprocess.run([sys.executable, "-m", "venv", str(runtime / "venv")],
+    r = subprocess.run([sys.executable, "-m", "venv", "--upgrade-deps", str(runtime / "venv")],
                        capture_output=True, text=True)
     if r.returncode != 0:
-        fallo(f"no se pudo crear el venv: {(r.stderr or r.stdout)[-200:]}")
+        # algunas distribuciones no traen ensurepip: se reintenta sin --upgrade-deps
+        r = subprocess.run([sys.executable, "-m", "venv", str(runtime / "venv")],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            fallo(f"no se pudo crear el venv: {(r.stderr or r.stdout)[-200:]}")
+            return py, False
+
+    py = venv_python(runtime)
+    # el venv puede nacer sin pip (Debian/Ubuntu sin python3-venv completo)
+    if not tiene_modulo(py, "pip"):
+        subprocess.run([str(py), "-m", "ensurepip", "--upgrade"], capture_output=True)
+    if not tiene_modulo(py, "pip"):
+        fallo("el runtime no tiene pip. En Debian/Ubuntu: sudo apt install python3-venv")
         return py, False
+
     ok(f"runtime creado: {runtime/'venv'}")
-    return venv_python(runtime), True
+    return py, True
 
 
 def paso_pip(py: Path, req: Path, etiqueta: str, *, dry: bool, extra: list[str] | None = None) -> bool:
