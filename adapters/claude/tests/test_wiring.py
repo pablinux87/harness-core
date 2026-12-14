@@ -45,8 +45,8 @@ INSTALLER = AGENT / "core" / "setup" / "wire-claude-hooks.sh"
 # Lo que el `.example` declara, en forma comparable: (evento, sufijo del script,
 # matcher, timeout). El path absoluto se ignora a propósito (depende de la máquina).
 EXPECTED = {
-    "SessionStart": {"suffix": "adapters/claude/hooks/run-session-start.sh", "matcher": None, "timeout": 15},
-    "PreToolUse": {"suffix": "adapters/claude/hooks/force-wsl.sh", "matcher": "Bash|PowerShell", "timeout": 10},
+    "SessionStart": {"suffix": "adapters/hooks/run_hook.py claude session-start", "matcher": None, "timeout": 15},
+    "PreToolUse": {"suffix": "adapters/hooks/run_hook.py claude force-wsl", "matcher": "Bash|PowerShell", "timeout": 10},
 }
 
 
@@ -167,7 +167,11 @@ def test_installer_merge_backup_idempotente() -> None:
             # En Windows (hay /mnt/c) el hook se invoca por wsl.exe; en Linux nativo
             # corre directo. Las dos formas son válidas si la ruta es absoluta.
             on_windows = Path("/mnt/c").is_dir()
-            pattern = r"^wsl\.exe -e /\S+/adapters/claude/hooks/" if on_windows else r"^/\S+/adapters/claude/hooks/"
+            pattern = (
+                r"^wsl\.exe -e python3 /\S+/adapters/hooks/run_hook\.py claude \S+$"
+                if on_windows
+                else r"^python3 /\S+/adapters/hooks/run_hook\.py claude \S+$"
+            )
             check(
                 f"installer {event}: ruta absoluta" + (" + wsl.exe" if on_windows else ""),
                 re.match(pattern, str(got["raw"])) is not None,

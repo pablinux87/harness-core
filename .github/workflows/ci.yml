@@ -68,3 +68,21 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  calidad:
+    name: calidad (ruff + shellcheck)
+    runs-on: ubuntu-latest
+    continue-on-error: true   # informativo por ahora: no bloquea el merge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ruff (errores reales)
+        run: |
+          python -m pip install --quiet ruff
+          ruff check --select E9,F63,F7,F82 --output-format=concise . || true
+      - name: shellcheck (scripts del core)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          find core adapters -name '*.sh' -print0 | xargs -0 -r shellcheck -S error || true

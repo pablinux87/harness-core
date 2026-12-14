@@ -132,6 +132,7 @@ run adapters/cursor/tests/test_force_wsl.py
 run adapters/claude/tests/test_force_wsl.py
 run adapters/claude/tests/test_session_start_parity.py
 run adapters/claude/tests/test_wiring.py
+run adapters/hooks/tests/test_run_hook.py
 run_optional adapters/claude/tests/test_sync_wsl_base.py
 
 # skills (scripts de skill con test propio: entran al gate como cualquier otro)

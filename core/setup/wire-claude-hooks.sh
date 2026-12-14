@@ -7,8 +7,8 @@
 #
 # Qué escribe (scope USER: vale en todos los workspaces; NO lo pongas también a
 # nivel proyecto, Claude mergea los hooks de todas las fuentes y dispararía doble):
-#   SessionStart → adapters/claude/hooks/run-session-start.sh   (contrato + digest de Memory)
-#   PreToolUse   → adapters/claude/hooks/force-wsl.sh           (regla WSL-only; matcher Bash|PowerShell)
+#   SessionStart → adapters/hooks/run_hook.py claude session-start   (contrato + digest de Memory)
+#   PreToolUse   → adapters/hooks/run_hook.py claude force-wsl       (regla WSL-only; matcher Bash|PowerShell)
 #
 # Propiedades: idempotente (si el hook ya está, no toca nada), merge (preserva las
 # demás claves del archivo), backup `.bak-<ts>` y escritura atómica (tmp + os.replace).
@@ -54,8 +54,8 @@ done
 # Desktop Windows → el hook entra por wsl.exe. Linux nativo → se ejecuta directo
 # (escribir `wsl.exe` ahí dejaría hooks que no arrancan nunca).
 if [[ -d /mnt/c ]]; then LAUNCHER="wsl.exe -e "; else LAUNCHER=""; fi
-SESSION_START_CMD="${LAUNCHER}${ROOT_WSL}/adapters/claude/hooks/run-session-start.sh"
-PRE_TOOL_CMD="${LAUNCHER}${ROOT_WSL}/adapters/claude/hooks/force-wsl.sh"
+SESSION_START_CMD="${LAUNCHER}python3 ${ROOT_WSL}/adapters/hooks/run_hook.py claude session-start"
+PRE_TOOL_CMD="${LAUNCHER}python3 ${ROOT_WSL}/adapters/hooks/run_hook.py claude force-wsl"
 
 SS_CMD="$SESSION_START_CMD" PT_CMD="$PRE_TOOL_CMD" MODE="$([ "$CHECK" -eq 1 ] && echo check || ([ "$DRY" -eq 1 ] && echo dry || echo apply))" \
 python3 -I - "$SETTINGS" <<'PY'

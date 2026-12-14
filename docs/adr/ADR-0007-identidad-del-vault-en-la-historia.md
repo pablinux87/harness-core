@@ -1,4 +1,4 @@
-# ADR-0005 — La identidad privada del vault está en la historia de git
+# ADR-0007 — La identidad privada del vault está en la historia de git
 
 - **Estado**: propuesto (decisión pendiente del operador)
 - **Fecha**: 2026-12-12
