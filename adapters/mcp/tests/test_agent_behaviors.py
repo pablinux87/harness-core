@@ -139,7 +139,25 @@ index:
     return HarnessMcpAdapter(rt), audit, mem
 
 
+def _ml_available() -> bool:
+    """El runtime de retrieval (numpy + lancedb) es opcional en el core."""
+    try:
+        import numpy  # noqa: F401
+        import lancedb  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
+    if not _ml_available():
+        print(
+            "SKIP  requiere runtime de retrieval (numpy + lancedb): "
+            "pip install -r requirements/retrieval.txt"
+        )
+        print("\nSUMMARY pass=0 fail=0")
+        return 0
     tmp = Path(tempfile.mkdtemp(prefix="agent_beh_"))
     try:
         adapter, audit_path, mem_root = build_fixture(tmp)

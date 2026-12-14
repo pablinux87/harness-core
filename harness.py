@@ -206,7 +206,11 @@ def cmd_init(args) -> int:
         (ROOT / d).mkdir(parents=True, exist_ok=True)
     (ROOT / "knowledge" / "99-Inbox").mkdir(parents=True, exist_ok=True)
     (ROOT / "knowledge" / "00-System").mkdir(parents=True, exist_ok=True)
-    ok(f"estructura: {len(DATA_DIRS) + 2} directorios")
+    # Memoria: subdirs que el healthcheck verifica (01-Semantic, 03-Inbox).
+    MEMORY_SUBDIRS = ("01-Semantic", "03-Inbox")
+    for sub in MEMORY_SUBDIRS:
+        (ROOT / "memory" / sub).mkdir(parents=True, exist_ok=True)
+    ok(f"estructura: {len(DATA_DIRS) + 2 + len(MEMORY_SUBDIRS)} directorios")
 
     # identidad del vault
     if ident.exists():

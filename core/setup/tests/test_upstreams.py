@@ -149,7 +149,12 @@ def test_overlay_render_and_sync(tmp: Path) -> None:
           (root / "skills" / "demo" / "notes.md").is_file())
 
     rc2 = up.main(["--sync"])
-    check("sync es idempotente", rc2 == 0 and skill.read_text(encoding="utf-8") == text)
+    # El `synced:` lleva segundos: se compara sin esa línea (es lo que hace el
+    # propio detector de drift), si no el test falla por reloj, no por contenido.
+    check(
+        "sync es idempotente",
+        rc2 == 0 and up._strip_synced(skill.read_text(encoding="utf-8")) == up._strip_synced(text),
+    )
 
     # ------------------- drift por commit nuevo en el upstream -------------------
     (upstream / "skills" / "demo" / "SKILL.md").write_text(SKILL_V2, encoding="utf-8")
