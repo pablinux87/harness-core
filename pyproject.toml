@@ -18,7 +18,7 @@ dependencies = [
 harness = "harness:main"
 
 [project.urls]
-Homepage = "https://github.com/pablinux87/harness-core"
+Homepage = "https://github.com/operator/harness-core"
 
 [tool.setuptools]
 py-modules = ["harness"]

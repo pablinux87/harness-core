@@ -110,7 +110,7 @@ def test_emits_additional_context_with_memory() -> None:
             return
         ctx = data.get("additional_context")
         check("emits: additional_context is a non-empty string", isinstance(ctx, str) and bool(ctx))
-        check("emits: contract header present", "[HARNESS]" in (ctx or ""))
+        check("emits: contract header present", "[HARNESS DEV OPS]" in (ctx or ""))
         check("emits: memory digest present", marker in (ctx or ""), (ctx or "")[:200])
     finally:
         tmp.cleanup()
@@ -173,7 +173,7 @@ def test_bad_input_fails_open_with_header() -> None:
         except ValueError:
             check(f"{label}: stdout is JSON", False, repr(out[:120]))
             continue
-        check(f"{label}: additional_context present", "[HARNESS]" in data.get("additional_context", ""))
+        check(f"{label}: additional_context present", "[HARNESS DEV OPS]" in data.get("additional_context", ""))
         check(f"{label}: no traceback", "Traceback" not in err, err.strip()[:120])
 
 

@@ -9,7 +9,7 @@ versionan aquí.
 
 ## Cómo reportar una vulnerabilidad
 
-No abras un issue público. Escribí a **pablinux87@users.noreply.github.com** con:
+No abras un issue público. Escribí a **operator@users.noreply.github.com** con:
 
 - versión o commit afectado,
 - pasos para reproducir,

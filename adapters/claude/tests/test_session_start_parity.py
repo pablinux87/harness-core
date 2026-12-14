@@ -215,7 +215,7 @@ def test_paridad_byte_a_byte() -> None:
     check("paridad: digest no vacío", bool(digest_claude.strip()))
     check(
         "paridad: cabecera del contrato presente",
-        "[HARNESS]" in digest_claude,
+        "[HARNESS DEV OPS]" in digest_claude,
         digest_claude[:160],
     )
     a, b = _sin_bloque_vivo(digest_claude), _sin_bloque_vivo(digest_cursor)

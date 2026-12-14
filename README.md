@@ -32,32 +32,6 @@ datos, notas, secretos ni configuración de ninguna organización.
 - **Todo es verificable.** `bash core/healthcheck.sh` y la batería de regresión
   son el contrato.
 
-## Camino rápido (cualquier SO)
-
-Con solo Python 3.10+ instalado — sin bash, sin WSL:
-
-```
-git clone <repo> && cd <repo>
-python -m pip install -r requirements/harness.txt
-python harness.py init --org ME --work-root ~/work
-python harness.py doctor
-```
-
-**Requisito de la instalación**: `pip` tiene que estar disponible. En Debian/Ubuntu
-pelado no viene: `sudo apt install python3-venv` (o `python3-pip`). En Windows y
-macOS, el instalador oficial de Python ya lo incluye.
-
-Después: `python harness.py new "mi primera nota"`, `search`, `status`,
-`backup`, `vault encrypt|decrypt`.
-
-**No necesitás clientes ni subclientes.** El registry arranca vacío: hay una
-organización y cero clientes, y todo funciona igual. Cuando tengas varios
-proyectos, agregalos a `config/project-registry.yaml` y el scope los usa para
-separar conocimiento.
-
-Los scripts bash de `core/setup/` siguen existiendo para quien quiera el
-healthcheck completo (61 chequeos) y los hooks de agentes.
-
 ## Instalación
 
 Ver [INSTALL.md](INSTALL.md). Resumen: clonar, escribir tres archivos de

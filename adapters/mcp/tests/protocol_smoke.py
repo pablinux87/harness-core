@@ -64,8 +64,7 @@ def _inside_wsl_or_posix() -> bool:
 
 _DIRECT = os.environ.get("HARNESS_MCP_DIRECT") == "1" or _inside_wsl_or_posix()
 if _DIRECT:
-    # El perfil se pasa por ARGUMENTO: es lo único que cruza de verdad (ver
-    # run.sh). Así el camino directo tiene la misma superficie que el de wsl.exe.
+    # El perfil se pasa por ARGUMENTO: es lo único que cruza de verdad (ver run.sh).
     CURSOR_CMD = ["bash", "--noprofile", "--norc", RUN_SH, PROFILE]
 else:
     CURSOR_CMD = [

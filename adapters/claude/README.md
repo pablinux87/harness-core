@@ -83,13 +83,13 @@ máquina, si preferís pegar el bloque a mano):
   "hooks": {
     "SessionStart": [
       { "hooks": [ { "type": "command",
-        "command": "wsl.exe -e ~/harness-devops/adapters/hooks/run_hook.py claude session-start",
+        "command": "wsl.exe -e ~/harness-devops/adapters/claude/hooks/run-session-start.sh",
         "timeout": 15 } ] }
     ],
     "PreToolUse": [
       { "matcher": "Bash|PowerShell",
         "hooks": [ { "type": "command",
-          "command": "wsl.exe -e ~/harness-devops/adapters/hooks/run_hook.py claude force-wsl",
+          "command": "wsl.exe -e ~/harness-devops/adapters/claude/hooks/force-wsl.sh",
           "timeout": 10 } ] }
     ]
   }

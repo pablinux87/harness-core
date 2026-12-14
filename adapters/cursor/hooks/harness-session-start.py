@@ -4,7 +4,7 @@
 Runs in *any* workspace. Reads confirmed Memory records and emits a compact
 `additional_context` so the agent starts the session already knowing the
 operator's standing preferences and where the single source of truth lives
-(the harness). This is the automatic "read memories at start" half; the
+(HARNESS-DEVOPS). This is the automatic "read memories at start" half; the
 `stop` capture nudge is the "write at close" half.
 
 Contract (Cursor): stdout is top-level JSON `{"additional_context": "<string>"}`.
@@ -38,9 +38,9 @@ MAX_BODY = 180
 MAX_TOTAL = 2200
 
 HEADER = (
-    "[HARNESS] Fuente única de knowledge/memory/retrieval = el harness padre "
+    "[HARNESS DEV OPS] Fuente única de knowledge/memory/retrieval = el harness padre "
     "({hub}, MCP personal-ai-harness). Contrato: AGENTS.md + RULES.md del harness.\n"
-    "- Antes de afirmar hechos de clientes o proyectos: harness_retrieval_search (+ harness_memory_search).\n"
+    "- Antes de afirmar hechos de CLIENT_28/clientes: harness_retrieval_search (+ harness_memory_search).\n"
     "- Al cerrar, capturá: preferencias/correcciones → harness_memory_propose; hechos de dominio → "
     "harness_knowledge_write. Sin secretos ni transcripts.\n"
     "- No crear knowledge/memory local en el workspace: los mini-harness guardan solo estado "

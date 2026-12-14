@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/hooks/run_hook.py claude session-start",
+            "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/claude/hooks/run-session-start.sh",
             "timeout": 15
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/hooks/run_hook.py claude force-wsl",
+            "command": "wsl.exe -e REPLACE_WITH_AGENT_ROOT/adapters/claude/hooks/force-wsl.sh",
             "timeout": 10
           }
         ]
