@@ -1,0 +1,4 @@
+# Minimo para el entrypoint portable (harness.py) en cualquier SO.
+#   python -m pip install -r requirements/harness.txt
+pyyaml>=6.0
+pyrage>=1.4.0

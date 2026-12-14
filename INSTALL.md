@@ -1,5 +1,21 @@
 # Instalación
 
+## 0. Atajo portable (recomendado)
+
+Si tenés Python 3.10+ y nada más:
+
+```
+python -m pip install -r requirements/harness.txt
+python harness.py init --org <tu-org> --work-root <ruta-de-trabajo>
+python harness.py doctor
+```
+
+`harness.py` no usa bash: funciona en Linux, WSL, macOS y Windows nativo.
+El resto de este documento es la instalación completa (healthcheck de 61
+chequeos, hooks de Cursor/Claude, runtime de retrieval).
+
+
+
 Requisitos: **Linux o WSL2** (probado en Ubuntu 24.04 sobre Windows 11), Python
 3.12, `git`, `age` (`apt install age` o binario en `~/.local/bin`). Nada de esto
 necesita permisos de root salvo la instalación de paquetes.
