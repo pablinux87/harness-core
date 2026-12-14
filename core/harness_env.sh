@@ -99,14 +99,37 @@ export TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE:-${AGENT_MODEL_CACHE}}"
 export SENTENCE_TRANSFORMERS_HOME="${SENTENCE_TRANSFORMERS_HOME:-${AGENT_MODEL_CACHE}}"
 
 # Python: prefer runtime venv; fall back to $AGENT_ROOT/.venv for rollback.
-if [[ -z "${AGENT_PYTHON:-}" ]]; then
-  if [[ -x "${AGENT_RUNTIME_ROOT}/venv/bin/python" ]]; then
-    export AGENT_PYTHON="${AGENT_RUNTIME_ROOT}/venv/bin/python"
-  elif [[ -x "${AGENT_ROOT}/.venv/bin/python" ]]; then
-    export AGENT_PYTHON="${AGENT_ROOT}/.venv/bin/python"
+# El intérprete tiene que poder importar las dependencias reales (pyyaml).
+# Antes se elegía por existir: un venv roto o un python3 sin pip arrancaba igual
+# y el servidor MCP moría en silencio. Ahora se prueba el import.
+_py_has_deps() {
+  local cand="$1"
+  [[ -n "$cand" ]] || return 1
+  if [[ "$cand" == */* ]]; then
+    [[ -x "$cand" ]] || return 1
   else
-    export AGENT_PYTHON="python3"
+    command -v "$cand" >/dev/null 2>&1 || return 1
   fi
+  "$cand" -c 'import yaml' >/dev/null 2>&1
+}
+
+if [[ -z "${AGENT_PYTHON:-}" ]]; then
+  for _cand in \
+    "${AGENT_RUNTIME_ROOT}/venv/bin/python" \
+    "${AGENT_ROOT}/.venv/bin/python" \
+    "python3" \
+    "python"; do
+    if _py_has_deps "$_cand"; then
+      export AGENT_PYTHON="$_cand"
+      break
+    fi
+  done
+fi
+
+if [[ -z "${AGENT_PYTHON:-}" ]]; then
+  # Ninguno sirve: se deja el más razonable y se marca para avisar arriba.
+  export AGENT_PYTHON="python3"
+  export HARNESS_ENV_MISSING_DEPS=1
 fi
 
 export HARNESS_PREWARM="${HARNESS_PREWARM:-1}"

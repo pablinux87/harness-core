@@ -38,8 +38,26 @@ HARNESS_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 # shellcheck source=../../core/harness_env.sh
 source "${HARNESS_ROOT}/core/harness_env.sh"
 
+if [[ "${HARNESS_ENV_MISSING_DEPS:-0}" == "1" ]]; then
+  echo "harness_mcp: falta pyyaml en el intérprete disponible (${AGENT_PYTHON})." >&2
+  echo "harness_mcp: instalá las dependencias: python -m pip install -r requirements/harness.txt" >&2
+  exit 3
+fi
+
+if [[ "${HARNESS_ENV_MISSING_DEPS:-0}" == "1" ]]; then
+  echo "harness_mcp: falta pyyaml en el intérprete disponible (${AGENT_PYTHON})." >&2
+  echo "harness_mcp: instalá las dependencias: python -m pip install -r requirements/harness.txt" >&2
+  exit 3
+fi
+
 PY="${AGENT_PYTHON}"
-if [[ ! -x "$PY" ]]; then
+# Acepta tanto una ruta ("/...venv/bin/python") como un nombre en PATH ("python3").
+if [[ "$PY" == */* ]]; then
+  PY_OK=$([[ -x "$PY" ]] && echo 1 || echo 0)
+else
+  PY_OK=$(command -v "$PY" >/dev/null 2>&1 && echo 1 || echo 0)
+fi
+if [[ "$PY_OK" != "1" ]]; then
   echo "harness_mcp: python not found at $PY (run core/setup/setup_ext4_runtime.sh or set AGENT_PYTHON)" >&2
   exit 1
 fi

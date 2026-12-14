@@ -43,7 +43,27 @@ os.environ["HARNESS_MCP_PROFILE"] = PROFILE
 # Sin esto el servidor arrancaba en `assist`, `harness_context_resolve` quedaba
 # `policy_blocked` y el smoke fallaba por un motivo que no era del protocolo.
 RUN_SH = str(AGENT / "adapters" / "mcp" / "run.sh")
-if os.environ.get("HARNESS_MCP_DIRECT") == "1":
+
+
+def _inside_wsl_or_posix() -> bool:
+    """True si ya corremos dentro del entorno donde vive el harness.
+
+    Invocar `wsl.exe` desde adentro de WSL (o desde Linux) abre otra instancia
+    con otro cwd y el `run.sh` no encuentra el root: el smoke se cae con
+    TimeoutError. `wsl.exe` sólo tiene sentido si el test corre en Windows
+    nativo y el harness vive en WSL.
+    """
+    if os.name != "nt":
+        return True
+    try:
+        ver = Path("/proc/version").read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        return False
+    return "microsoft" in ver.lower()
+
+
+_DIRECT = os.environ.get("HARNESS_MCP_DIRECT") == "1" or _inside_wsl_or_posix()
+if _DIRECT:
     CURSOR_CMD = ["bash", "--noprofile", "--norc", RUN_SH]
 else:
     CURSOR_CMD = [
