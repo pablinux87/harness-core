@@ -30,7 +30,9 @@ import platform
 import re
 import shutil
 import subprocess
+import time
 import sys
+import shlex
 import tarfile
 from pathlib import Path
 
@@ -466,6 +468,104 @@ def cmd_vault(args) -> int:
         return 1
 
 
+
+# ------------------------------------------------------------------- wire
+HOOK_EVENTS = {
+    "SessionStart": {"matcher": None, "event": "session-start", "timeout": 15},
+    "PreToolUse": {"matcher": "Bash|PowerShell", "event": "force-wsl", "timeout": 10},
+}
+
+
+def _quote_cmd(parts: list[str]) -> str:
+    """Arma el comando del hook con quoting correcto para el SO."""
+    out = []
+    for part in parts:
+        if os.name == "nt":
+            out.append(f'"{part}"' if (" " in part or "\\" in part) else part)
+        else:
+            out.append(shlex.quote(part))
+    return " ".join(out)
+
+
+def _default_settings(client: str) -> Path:
+    home = Path.home()
+    if client == "claude":
+        return home / ".claude" / "settings.json"
+    if client == "cursor":
+        return home / ".cursor" / "hooks.json"
+    raise SystemExit(f"cliente desconocido: {client}")
+
+
+def _py_exe() -> str:
+    exe = sys.executable or ""
+    if exe and Path(exe).exists():
+        return exe
+    return "python" if os.name == "nt" else "python3"
+
+
+def cmd_wire(args) -> int:
+    client = args.client
+    path = Path(args.settings).expanduser() if args.settings else _default_settings(client)
+    runner = ROOT / "adapters" / "hooks" / "run_hook.py"
+
+    if not runner.is_file():
+        err(f"no encuentro el dispatcher: {runner}")
+        return 1
+
+    base = _py_exe()
+    data = {}
+    if path.is_file():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8") or "{}")
+        except Exception as exc:
+            err(f"{path} no parsea: {exc}")
+            return 1
+    if not isinstance(data, dict):
+        err(f"{path}: se esperaba un objeto JSON")
+        return 1
+
+    hooks = data.get("hooks")
+    if not isinstance(hooks, dict):
+        hooks = {}
+
+    for event, spec in HOOK_EVENTS.items():
+        cmd = _quote_cmd([base, str(runner), client, spec["event"]])
+        entry = {"hooks": [{"type": "command", "command": cmd, "timeout": spec["timeout"]}]}
+        if spec["matcher"]:
+            entry["matcher"] = spec["matcher"]
+
+        current = hooks.get(event)
+        if not isinstance(current, list):
+            current = []
+        # sólo reemplazamos nuestras propias entradas (las que invocan run_hook.py)
+        kept = []
+        for item in current:
+            text = json.dumps(item, ensure_ascii=False)
+            if "run_hook.py" not in text:
+                kept.append(item)
+        kept.append(entry)
+        hooks[event] = kept
+
+    data["hooks"] = hooks
+    rendered = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+    if args.check:
+        p(f"[check] {path}")
+        p(rendered)
+        return 0
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        bak = path.with_name(path.name + f".bak-{stamp}")
+        bak.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+        info(f"backup: {bak}")
+    path.write_text(rendered, encoding="utf-8")
+    ok(f"{path}")
+    info("reiniciá el cliente para que tome los hooks")
+    return 0
+
+
 # ------------------------------------------------------------------------- main
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="harness", description="Harness portable (Python puro)")
@@ -503,6 +603,12 @@ def main(argv=None) -> int:
     v.add_argument("file")
     v.add_argument("--force", action="store_true", help="pisar el destino si existe")
     v.set_defaults(func=cmd_vault)
+
+    w = sub.add_parser("wire", help="cablear hooks del cliente (sin wsl.exe)")
+    w.add_argument("--client", choices=["claude", "cursor"], default="claude")
+    w.add_argument("--settings", default=None, help="ruta al settings.json")
+    w.add_argument("--check", action="store_true", help="mostrar sin escribir")
+    w.set_defaults(func=cmd_wire)
 
     args = ap.parse_args(argv)
     try:

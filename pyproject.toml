@@ -3,15 +3,25 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "harness-devops"
-version = "1.0.0"
-description = "HARNESS PRO — personal, agent-agnostic, local-first AI harness."
-requires-python = ">=3.12"
+name = "harness-core"
+version = "0.1.0"
+description = "Harness portable: knowledge, memoria y vault cifrado para agentes. Python puro."
 readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "pyyaml==6.0.4",
+  "pyrage==1.4.0",
+]
 
-# Runtime deps are provisioned by core/setup/setup_ext4_runtime.sh
-# (see requirements/retrieval.txt). Kept out of here on purpose: this repo
-# is an installation, not a distributable package.
+[project.scripts]
+harness = "harness:main"
+
+[project.urls]
+Homepage = "https://github.com/pablinux87/harness-core"
+
+[tool.setuptools]
+py-modules = ["harness"]
 
 [tool.setuptools.packages.find]
 include = ["core*", "adapters*"]
