@@ -464,6 +464,13 @@ def cmd_vault(args) -> int:
         out = Path(str(src)[:-4]) if str(src).endswith(".age") else Path(str(src) + ".plain")
         if out.exists() and not getattr(args, "force", False):
             out = out.with_name(out.name + ".dec")
+        elif out.exists():
+            # --force pisa el destino. Se guarda una copia: descifrar sobre el
+            # archivo en claro no debe poder destruir una versión más nueva.
+            stamp = time.strftime("%Y%m%dT%H%M%S")
+            bak = out.with_name(out.name + f".bak-{stamp}")
+            bak.write_bytes(out.read_bytes())
+            info(f"backup del destino: {bak}")
         out.write_bytes(age_crypto.decrypt_bytes(src, ident))
         ok(f"{out}")
         return 0

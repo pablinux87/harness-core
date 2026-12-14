@@ -623,6 +623,18 @@ class HarnessRuntime:
             }
             self._audit_op(op, sid, cid, "ok", result_count=len(raw.get("results") or []))
             return _ok(op, data, session_id=sid, correlation_id=cid)
+        except (ImportError, ModuleNotFoundError):
+            # Sin el runtime de retrieval (numpy/lancedb) el harness sigue andando:
+            # knowledge, memoria, vault y backup no dependen de esto. El error tiene
+            # que decir qué instalar, no "internal_error" a secas.
+            fault = RuntimeFault(
+                RuntimeErrorCode.RETRIEVAL_UNAVAILABLE,
+                "el runtime de retrieval no está instalado: "
+                "pip install -r requirements/retrieval.txt (no hace falta para escribir "
+                "knowledge, memoria, vault ni backup)",
+            )
+            self._audit_op(op, sid, cid, "error", fault.code.value, note="retrieval_unavailable")
+            return _err(op, fault, session_id=sid, correlation_id=cid)
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "retrieval failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)

@@ -184,7 +184,7 @@ El índice es derivado (`data/indexes/`) y se puede borrar y reconstruir con
 - **Claude Code**: `adapters/claude/hooks/run-session-start.sh` inyecta el
   contrato y el digest de memoria al abrir sesión.
 
-## 8. Backup
+## 9. Backup
 
 ```bash
 bash core/backup/run.sh backup     # crea un .tar.gz + manifiesto + sha256
