@@ -37,7 +37,7 @@ Si no hay señal clara → **preguntar** método de deploy; no default a Vercel.
 
 - Si existe `docs/project-status-master.md` (o el path que diga el harness del proyecto): consolidar estado, últimos cambios, pendiente inmediato.
 - Si el proyecto usa harness-init: una línea en `memoria/CONTEXTO-VIVO.md` (o equivalente).
-- Hechos durables de plataforma → ofrecer `harness_knowledge_write` (no secretos).
+- Hechos durables de CLIENT_28 → ofrecer `harness_knowledge_write` (no secretos).
 
 ### 3. Validar
 

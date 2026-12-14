@@ -81,10 +81,13 @@ def main() -> int:
     launchers = sorted((root / "adapters" / "mcp").glob("run-*.sh"))
     check("hay launchers que revisar", bool(launchers), "no se encontró ningún run-*.sh")
 
-    cf = root / "adapters" / "mcp" / "run-cloudflare.sh"
-    temps, execs, _ = _scan(cf)
-    check("run-cloudflare crea el token rotado con mktemp", bool(temps))
-    check("run-cloudflare lanza el bridge con exec", bool(execs))
+    cf = root / "adapters" / "mcp" / "launch_cloudflare.py"
+    py_text = cf.read_text(encoding="utf-8")
+    check("run-cloudflare crea el token rotado con tempfile",
+          "tempfile.mkstemp" in py_text and ".cf-token-" in py_text)
+    check("run-cloudflare lanza el bridge con exec", "os.execvp(" in py_text)
+    check("run-cloudflare borra el temporal antes del exec",
+          py_text.index("os.unlink(rotated_file)") < py_text.index("os.execvp("))
 
     for f in launchers:
         miss = _unprotected(f)

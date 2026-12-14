@@ -6,7 +6,38 @@ necesita permisos de root salvo la instalación de paquetes.
 
 Todos los comandos se corren **dentro de WSL/Linux**, nunca desde PowerShell.
 
+## 0. Requisitos del sistema
+
+Python 3.10 o superior. En Debian/Ubuntu el módulo `venv` viene aparte:
+
+```bash
+sudo apt install python3-venv        # Debian 12/13: python3.12-venv
+```
+
+En Windows nativo y en macOS alcanza con el Python oficial; no hace falta nada más.
+Si falta `venv`, `tools/bootstrap.py` lo detecta antes de empezar y te dice qué instalar.
+
 ## 1. Clonar
+
+```bash
+git clone https://github.com/operator/harness-core.git
+cd harness-core
+```
+
+### Atajo: todo en un comando
+
+```bash
+python3 tools/bootstrap.py                  # mínimo (~10 MB)
+python3 tools/bootstrap.py --retrieval      # + búsqueda semántica (~1.7 GB)
+python3 tools/bootstrap.py --check          # verificar qué falta
+```
+
+Hace los pasos 2 a 6 (runtime, dependencias, estructura, identidad, doctor) y es
+idempotente: si algo ya está, lo saltea. Con `--dry-run` muestra qué haría.
+
+Los pasos de abajo son el mismo camino, a mano, para entender qué toca cada uno.
+
+
 
 ```bash
 git clone <url-de-este-repo> ~/harness-devops
@@ -184,7 +215,7 @@ El índice es derivado (`data/indexes/`) y se puede borrar y reconstruir con
 - **Claude Code**: `adapters/claude/hooks/run-session-start.sh` inyecta el
   contrato y el digest de memoria al abrir sesión.
 
-## 8. Backup
+## 9. Backup
 
 ```bash
 bash core/backup/run.sh backup     # crea un .tar.gz + manifiesto + sha256

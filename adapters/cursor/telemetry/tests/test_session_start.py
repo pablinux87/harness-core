@@ -97,7 +97,7 @@ def test_emits_additional_context_with_memory() -> None:
                 "hook_event_name": "sessionStart",
                 "session_id": "s1",
                 "conversation_id": "c1",
-                "workspace_roots": ["/srv/acme\\VIRTUCON"],
+                "workspace_roots": ["/srv/acme\\CLIENT_14"],
             }
         )
         rc, out, err = _run(BOM + payload, env={"AGENT_ROOT": str(AGENT), "AGENT_MEMORY_ROOT": root})
@@ -140,8 +140,8 @@ def test_rank_prefers_ops_over_personal_trivia() -> None:
             status="confirmed",
             confidence="high",
             source="user_explicit",
-            project="plataforma",
-            body="ops-rule-MARKER: regla de plataforma (Bitbucket/Jira) que debe entrar al digest.",
+            project="CLIENT_28",
+            body="ops-rule-MARKER: regla de CLIENT_28 (Bitbucket/Jira) que debe entrar al digest.",
         )
         payload = json.dumps({"workspace_roots": ["/opt/harness"]})
         rc, out, _err = _run(

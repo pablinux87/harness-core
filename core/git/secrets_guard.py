@@ -9,14 +9,14 @@ SENSITIVE SOURCE != SECRET VALUE:
 from __future__ import annotations
 
 import fnmatch
-import os
+
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 _SCRIPTS = Path(__file__).resolve().parents[1]
-import sys
+
 
 from core.harness_paths import require_agent_root  # noqa: E402
 
@@ -84,7 +84,20 @@ def _load_cfg() -> dict[str, Any]:
 
 
 def scan_paths(paths: list[str], *, repo_root: str | Path | None = None) -> GuardResult:
-    cfg = (_load_cfg().get("secret_guard") or {}) if _load_cfg() else {}
+    cfg = _load_cfg().get("secret_guard") or {}
+    if not cfg:
+        # Sin config/git.yaml (o sin la sección `secret_guard`) no se puede evaluar:
+        # antes `cfg={}` seguía con listas vacías y devolvía ok=True (fail-open: un
+        # `.env` o un `id_rsa` quedaban "seguros"). Ahora es un hallazgo explícito.
+        return GuardResult(
+            ok=False,
+            findings=[GuardFinding(
+                path="config/git.yaml",
+                reason="secret_guard sin configuración (falta config/git.yaml o la sección secret_guard): no se pudo evaluar",
+                severity="block",
+            )],
+            requires_review=True,
+        )
     if cfg.get("enabled") is False:
         return GuardResult(ok=True)
 

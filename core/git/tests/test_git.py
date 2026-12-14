@@ -76,14 +76,14 @@ def main() -> int:
         svc = GitService(policy=policy, gateway=gw, audit=audit)
 
         ident = RepositoryIdentity(
-            organization="ACME", client="VIRTUCON", project="synth", repository="synth-repo"
+            organization="CLIENT_23", client="CLIENT_14", project="synth", repository="synth-repo"
         )
 
         t0 = time.perf_counter()
         disc = svc.repository(str(repo), identity=ident)
         disc_ms = (time.perf_counter() - t0) * 1000
         check("discover is repo", disc.get("is_repository") is True)
-        check("logical id independent of path", "VIRTUCON" in (disc.get("repository") or {}).get("repository_id", ""))
+        check("logical id independent of path", "CLIENT_14" in (disc.get("repository") or {}).get("repository_id", ""))
         check("binding has local_path", bool((disc.get("binding") or {}).get("local_path")))
 
         t1 = time.perf_counter()

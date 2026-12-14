@@ -8,14 +8,14 @@ solely on command/action names. action_type supplies catalog defaults only.
 
 from __future__ import annotations
 
-import os
+
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
 
 _SCRIPTS = Path(__file__).resolve().parents[1]
-import sys
+
 
 from core.harness_paths import require_agent_root  # noqa: E402
 
@@ -88,12 +88,8 @@ class PolicyResult:
         }
 
 
-def _agent_root() -> Path:
-    return require_agent_root()
-
-
 def _load_policy_config(path: Path | None = None) -> dict[str, Any]:
-    cfg_path = path or (_agent_root() / "config" / "policy.yaml")
+    cfg_path = path or (require_agent_root() / "config" / "policy.yaml")
     if yaml is None:
         raise RuntimeError("PyYAML required to load policy.yaml")
     if not cfg_path.exists():

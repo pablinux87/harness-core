@@ -15,7 +15,7 @@
 | Logs | no | n/a | n/a | no | medium | no | ignore |
 | Reconciliation evidence | optional | yes | no | historical | low | yes | T4 |
 | Jobs state | no (empty/ephemeral) | partial | yes | no | low | yes | T3 |
-| `D:\ACME` | **no** (out of scope) | via Git remotes | n/a | project Git | varies | n/a | out |
+| `D:\CLIENT_23` | **no** (out of scope) | via Git remotes | n/a | project Git | varies | n/a | out |
 | Cache / `__pycache__` | no | n/a | yes | no | low | no | ignore |
 
 \* Knowledge/Memory must not contain Vault plaintext (policy DENY).  

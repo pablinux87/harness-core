@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
+# Shim (RULES §5): tests en core/retrieval/tests/test_retrieval.py.
 set -euo pipefail
-export PATH="/usr/bin:/bin:${HOME}/.local/bin"
-# shellcheck source=../../harness_env.sh
-_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-_SCRIPTS="$(cd "${_HERE}/../.." && pwd)"
-# shellcheck source=../../harness_env.sh
-source "${_SCRIPTS}/harness_env.sh"
+_h="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${_h}/../../harness_env.sh"
 export PYTHONPATH="${AGENT_ROOT}:${PYTHONPATH:-}"
 exec "${AGENT_PYTHON}" "${AGENT_ROOT}/core/retrieval/tests/test_retrieval.py"

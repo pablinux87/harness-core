@@ -40,19 +40,19 @@ la cita se conserva como registro de la motivación.)*
 
 | Origen (borrado) | `ref_id` | `configuration_identity` | Variables |
 |---|---|---|---|
-| `github-onemultiplica.env` | `secref_1789425144_9ada96e2` | `ACME/org/GitHub-onemultiplica/REPO/platform/github-pat` | `GITHUB_TOKEN`, `GITHUB_ORG` |
-| `1password-auth.env` | `secref_1790700672_a92695a1` | `ACME/org/1Password/REPO/platform/service-account` | `OP_SERVICE_ACCOUNT_TOKEN` |
-| `1password-auth.env.BROKEN-TRUNCATED-*` | `secref_1790700672_e2a398df` | `ACME/org/1Password/REPO/platform/service-account-broken-copy-20260915` | (copia trunca) |
-| `azure-devops-auth.env` | `secref_1789425787_2472756b` | `ACME/org/AzureDevOps/REPO/platform/pat` | `AZURE_DEVOPS_ORG`, `AZURE_DEVOPS_EXT_PAT` |
-| `bitbucket-auth.env` | `secref_1789425787_63e8476e` | `ACME/org/Bitbucket/REPO/platform/api-token` | `BITBUCKET_USERNAME`, `BITBUCKET_API_TOKEN` |
-| `kobho-labs-bb-auth.env` | `secref_1789425789_072f0b18` | `ACME/KOBHO-LABS/Bitbucket/REPO/platform/api-token` | `BITBUCKET_USERNAME`, `BITBUCKET_API_TOKEN` |
-| `gitlab-WAYLAND-daniela.env` | `secref_1789425788_f74c2c36` | `WAYLAND/org/GitLab/REPO/platform/token` | `GITLAB_USERNAME`, `GITLAB_TOKEN`, `GITLAB_TOKEN_EXPIRES`, `GITLAB_GROUP` |
+| `github-CLIENT_34.env` | `secref_1789425144_9ada96e2` | `CLIENT_23/org/GitHub-CLIENT_34/REPO/platform/github-pat` | `GITHUB_TOKEN`, `GITHUB_ORG` |
+| `1password-auth.env` | `secref_1790700672_a92695a1` | `CLIENT_23/org/1Password/REPO/platform/service-account` | `OP_SERVICE_ACCOUNT_TOKEN` |
+| `1password-auth.env.BROKEN-TRUNCATED-*` | `secref_1790700672_e2a398df` | `CLIENT_23/org/1Password/REPO/platform/service-account-broken-copy-20260915` | (copia trunca) |
+| `azure-devops-auth.env` | `secref_1789425787_2472756b` | `CLIENT_23/org/AzureDevOps/REPO/platform/pat` | `AZURE_DEVOPS_ORG`, `AZURE_DEVOPS_EXT_PAT` |
+| `bitbucket-auth.env` | `secref_1789425787_63e8476e` | `CLIENT_23/org/Bitbucket/REPO/platform/api-token` | `BITBUCKET_USERNAME`, `BITBUCKET_API_TOKEN` |
+| `CLIENT_17-bb-auth.env` | `secref_1789425789_072f0b18` | `CLIENT_23/CLIENT_17/Bitbucket/REPO/platform/api-token` | `BITBUCKET_USERNAME`, `BITBUCKET_API_TOKEN` |
+| `gitlab-CLIENT_7-daniela.env` | `secref_1789425788_f74c2c36` | `CLIENT_7/org/GitLab/REPO/platform/token` | `GITLAB_USERNAME`, `GITLAB_TOKEN`, `GITLAB_TOKEN_EXPIRES`, `GITLAB_GROUP` |
 | `1password-auth.env` (versión 2026-09-14) | `secref_1789425789_9dd8b333` | *(misma identity, `status: obsolete`)* | artifact conservado: `artifact_1789425789_9dd8b333.age` |
 
 > **Alineación de nomenclatura (2026-10-06).** Las identidades de esta tabla se
 > **recalcularon** desde `organization`/`client`/`project` (`ConfigurationIdentity.key()`);
-> antes usaban `ACME` como *cliente* cuando es la *organización*, y `Kobho-Labs` /
-> `onemultiplica` como organizaciones. El segundo segmento `org` es el nivel organización
+> antes usaban `CLIENT_23` como *cliente* cuando es la *organización*, y `CLIENT_17` /
+> `CLIENT_34` como organizaciones. El segundo segmento `org` es el nivel organización
 > (sin cliente comercial), espejo del `_org/` de Knowledge. No se tocó ningún artefacto:
 > `artifact_path`, `artifact_hash` y `sensitivity` quedaron idénticos.
 
@@ -64,7 +64,7 @@ el Vault creció después (hoy `ls vault/artifacts/*.age | wc -l` → 13);
 
 ```bash
 # 1. Qué existe (metadata, seguro):
-bash $HOME/harness-devops/core/vault/run.sh search --client ACME --json
+bash $HOME/harness-devops/core/vault/run.sh search --client CLIENT_23 --json
 # o por MCP: harness_secret_reference_search
 
 # 2. Retrieve autorizado (requiere autorización explícita):

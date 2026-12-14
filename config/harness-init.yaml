@@ -16,21 +16,21 @@
 version: 1
 
 excluded:
-  EVG/acme_task:
+  CLIENT_9/CLIENT_9-CLIENT_21:
     decided: 2026-12-04
     reason: >-
       Repo productivo con gobierno de agentes propio y maduro: `AGENTS.md` de producto,
-      `CLAUDE.md`, 19 reglas `.cursor/rules/weyland_task-*.mdc`, 19 reglas `.claude/rules/`,
-      14 skills `weyland_task-*` en `.cursor/skills` y `.claude/skills`, y 5 hooks propios
-      (`.cursor/hooks/*.ps1`). Creado por el equipo de weyland_task (Maximiliano Piccinini,
+      `CLAUDE.md`, 19 reglas `.cursor/rules/CLIENT_21-*.mdc`, 19 reglas `.claude/rules/`,
+      14 skills `CLIENT_21-*` en `.cursor/skills` y `.claude/skills`, y 5 hooks propios
+      (`.cursor/hooks/*.ps1`). Creado por el equipo de CLIENT_21 (Maximiliano Piccinini,
       Antonio Poyato, Pablo Ratero) desde 2026-05-20, antes de que este harness
       existiera, con su propio criterio de "paridad Cursor ↔ Claude".
     why_not_harness_init: >-
       Adoptarlo escribiría un `AGENTS.md` de harness y un `.cursor/rules/harness.mdc`
       arriba de la guía de producto, en un repo que el equipo tendría que commitear.
       Duplicaría el gobierno en vez de complementarlo, y el bloque base apunta a
-      HARNESS-DEVOPS — ruido para quien trabaja solo en weyland_task.
+      HARNESS-DEVOPS — ruido para quien trabaja solo en CLIENT_21.
     revisit_if: >-
-      el equipo de weyland_task pide el contrato del harness, o el repo pasa a manos de
-      plataforma, o se detecta que un agente trabajando ahí violó una regla del
+      el equipo de CLIENT_21 pide el contrato del harness, o el repo pasa a manos de
+      CLIENT_28, o se detecta que un agente trabajando ahí violó una regla del
       contrato (WSL, secretos, atribución) por no heredarlo.

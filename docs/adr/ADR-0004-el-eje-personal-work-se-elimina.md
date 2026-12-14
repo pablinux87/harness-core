@@ -37,12 +37,12 @@ Quedan **dos** territorios, y sólo el segundo gatea por sí mismo:
 
 | Boundary | Qué es |
 |---|---|
-| **LOCAL** | Todo lo que vive en esta máquina bajo control del operador: `~/harness-devops`, `knowledge`, `D:\ACME`, `D:\PROJECTS`, `D:\COURSES`, `D:\TOOLS` |
+| **LOCAL** | Todo lo que vive en esta máquina bajo control del operador: `~/harness-devops`, `knowledge`, `D:\CLIENT_23`, `D:\PROJECTS`, `D:\COURSES`, `D:\TOOLS` |
 | **EXTERNAL** | Fuera del plano de control local: remotes, SaaS, email, cloud APIs, public repos, terceros |
 
 1. `RULES.md` §4 pasa de `PERSONAL / WORK / EXTERNAL` a `LOCAL / EXTERNAL`.
 2. `config/trust-boundaries.yaml` **v2**: `LOCAL` + `EXTERNAL`. Desaparece el bloque
-   `WORK.policy` y con él **el guard de "no auto-indexar `D:\ACME`"**. Bulk-ingest de un
+   `WORK.policy` y con él **el guard de "no auto-indexar `D:\CLIENT_23`"**. Bulk-ingest de un
    árbol entero sigue approval-gated, pero **por escala** (RULES §3), no por territorio.
 3. `context_labels` deja de ser `PERSONAL / WORK / SHARED_CROSS_CONTEXT` y pasa a `LOCAL / EXTERNAL`.
 4. `AGENT_WORK_ROOT` **sobrevive como ruta** (dónde viven los repos de cliente), **no** como
@@ -66,7 +66,7 @@ registran acá para que no se confundan:
   comentarios de código que referenciaban `WORK trust boundary` (`harness_env.sh`, `harness_paths.py`,
   `healthcheck.sh`, `paths.yaml`), y los ADR/doc que declaraban el eje como vigente.
   + `README.md` (**2026-10-16, tardío**): el doc de entrada seguía declarando el eje en su tabla de
-  territorios (`PERSONAL | WORK`) y el guard de auto-ingesta de `D:\ACME` en el "stance de
+  territorios (`PERSONAL | WORK`) y el guard de auto-ingesta de `D:\CLIENT_23` en el "stance de
   indexado" — el mismo que este ADR retira. No estaba en la lista original; se corrigió al revisar
   los punteros de ADR-0003.
   + **Defecto propio, corregido (2026-10-16):** la reescritura v2 de `config/trust-boundaries.yaml`
@@ -79,7 +79,7 @@ registran acá para que no se confundan:
     auditar la integridad del harness a pedido del operador. Verificado: los 17 YAML de `config/`
     parsean. Lección: un contrato de seguridad en YAML que nadie parsea no está verificado, está
     escrito.
-  + `config/execution.yaml`: se retiró `auto_index_multiplica` (clave huérfana que nombraba el eje
+  + `config/execution.yaml`: se retiró `auto_index_CLIENT_23` (clave huérfana que nombraba el eje
     retirado) y se documentó que `recursive_scan_d_drive` / `auto_ingest_legacy` son
     **declaraciones, no enforcement** — ningún `.py`/`.sh` las lee (verificado con `git log -S`
     sobre toda la historia). El gateo real es RULES §2/§3.
@@ -89,11 +89,11 @@ registran acá para que no se confundan:
     aplicabilidad (practica de equipo/org), no territorio, y ya no colisiona con nada.
     Vocabulario final: `GLOBAL | OPERATOR | WORK | PROJECT`.
   - **Vault `knowledge/` — NO EJECUTADO; forma sin decidir (2026-10-16).** La idea era
-    `01-Work/ACME/` -> `01-ACME/`, pero el operador **frenó el cambio**: *"lo que no
-    importaba era la separación exacta entre personal y work... se estiró mucho esto; ACME
-    no es un cliente en sí, pero tampoco sé si `01-ACME` está bien... NORTHWIND sí es un
-    cliente real de ACME"*. El layout real no es lineal: `ACME` es la **empresa**,
-    `NORTHWIND` un **cliente real**, y los proyectos internos ya viven en el segmento reservado
+    `01-Work/CLIENT_23/` -> `01-CLIENT_23/`, pero el operador **frenó el cambio**: *"lo que no
+    importaba era la separación exacta entre personal y work... se estiró mucho esto; CLIENT_23
+    no es un cliente en sí, pero tampoco sé si `01-CLIENT_23` está bien... CLIENT_12 sí es un
+    cliente real de CLIENT_23"*. El layout real no es lineal: `CLIENT_23` es la **empresa**,
+    `CLIENT_12` un **cliente real**, y los proyectos internos ya viven en el segmento reservado
     `_org/` (con `SHARED/` para lo transversal). Como el driver de este ADR era **eliminar el eje
     personal/work** —no reordenar el vault— el rename queda **abierto a propósito**: aplicarlo
     con una taxonomía que el operador todavía no tiene clara sería estirar el cambio más allá de
@@ -156,14 +156,14 @@ Medido contra el índice real (query `ssl`, 1202 chunks):
 | Filtros | Hits |
 |---|---|
 | ninguno | 5 |
-| `organization=ACME` | 5 |
-| `organization=ACME` + `client=NORTHWIND` | 5 |
+| `organization=CLIENT_23` | 5 |
+| `organization=CLIENT_23` + `client=CLIENT_12` | 5 |
 | los mismos **+ `scope=WORK`** | **0** |
 | los mismos + `scope=''` | 5 |
 
-Por la ruta real (`retrieve(resolve_context_first=True, structured_context={client: NORTHWIND,
-organization: ACME})`) el resolver emite
-`{"organization": "ACME", "client": "NORTHWIND", "scope": "WORK"}` y devuelve **0 resultados
+Por la ruta real (`retrieve(resolve_context_first=True, structured_context={client: CLIENT_12,
+organization: CLIENT_23})`) el resolver emite
+`{"organization": "CLIENT_23", "client": "CLIENT_12", "scope": "WORK"}` y devuelve **0 resultados
 con `status: ok`** — sin error y sin reportar ambigüedad. `evidence_summary` dice
 `"no_results_with_filters"` y sugiere `"retry without filters"`: el agente lee un **falso
 negativo** como si fuera aislamiento por cliente funcionando.
@@ -188,8 +188,8 @@ que el test que lo cubre también quedaba verde.
 
 - `core/context/model.py`: `to_retrieval_filters()` deja de emitir `scope` **y** `worktree`. El
   aislamiento real (`organization`/`client`/`project`/`repository`/`environment`) no se toca:
-  verificado que `client=KOBHO-LABS` sigue devolviendo 0 para una consulta cuyo material es de
-  NORTHWIND — es decir, el filtro sigue mordiendo donde debe.
+  verificado que `client=CLIENT_17` sigue devolviendo 0 para una consulta cuyo material es de
+  CLIENT_12 — es decir, el filtro sigue mordiendo donde debe.
 - `core/context/resolver.py`: `ctx.scope` se **renombra** a `CLIENT` y queda como **etiqueta de
   contexto**, no como filtro. Sigue derivándose y sigue visible en la resolución.
 - Corpus de test: se quitó `scope: WORK` de **29** notas/plantillas (7 fixtures de retrieval, 14
@@ -223,12 +223,12 @@ frente a lo personal": significa **"el sujeto es el cliente"**, y su contraste r
 
 **Por qué no renombrar (costo/beneficio, medido):** el nombre `01-Work` está cableado en el
 validador (`core/naming/validate.py`, `_WORK_TOP`), en `config/paths.yaml`
-(`knowledge_vault_folders`) y `config/project-registry.yaml` (`container: 01-Work/ACME`), en
+(`knowledge_vault_folders`) y `config/project-registry.yaml` (`container: 01-Work/CLIENT_23`), en
 `core/naming/migrate.py`, en 6 archivos de test y —lo más delicado— en la **ruta física** de notas
 que están **fuera de git** (*untracked*) y que procesos externos (Cursor) materializan por path. El
 beneficio de renombrar es cosmético: ninguna capacidad depende del nombre. El riesgo es concreto:
 un rename a medias deja drift entre registro, validador y disco, y ya hay evidencia de un proceso
-externo escribiendo una nota con identidad equivocada en una ruta mal anidada (`NORTHWIND/NORTHWIND/`;
+externo escribiendo una nota con identidad equivocada en una ruta mal anidada (`CLIENT_12/CLIENT_12/`;
 ver `knowledge/99-Inbox/_duplicados/README.md`).
 
 **Decisión:** `01-Work/` conserva su nombre como **etiqueta histórica** del tier de clientes. La

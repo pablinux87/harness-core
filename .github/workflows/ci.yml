@@ -17,7 +17,7 @@ jobs:
       - name: age
         run: sudo apt-get update -qq && sudo apt-get install -y -qq age
       - name: deps de desarrollo
-        run: python -m pip install -q -r requirements/dev.txt PyYAML
+        run: python -m pip install -q --no-cache-dir -r requirements/dev.txt PyYAML
       - name: el gate apunta a archivos que existen
         run: python core/setup/check-tests.py
       - name: clone sin instalar informa, no falla
@@ -31,11 +31,7 @@ jobs:
     name: batería de regresión
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    # Visible, todavía NO bloqueante. 7 de 40 suites fallan y ninguna por el código:
-    # 4 dependen de datos que nunca viajan (identidad age, share de Windows, workspaces)
-    # y 3 comparan nombres de cliente con literales que el saneo reescribió. El healthcheck
-    # y el gate (job `contrato`) sí son bloqueantes y están en verde.
-    continue-on-error: true
+    # Bloqueante: la batería es el gate real de tests (mismo contrato que el healthcheck).
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -48,11 +44,19 @@ jobs:
             ~/.cache/harness-runtime
             ~/.cache/huggingface
           key: hf-${{ hashFiles('requirements/retrieval.txt') }}
+      - name: espacio en disco (el runner trae ~14 GB y torch + modelo no entran)
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/share/swift
+          sudo apt-get clean
+          df -h /
       - name: age + venv con retrieval
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq age
           python -m venv ~/.cache/harness-runtime/venv
-          ~/.cache/harness-runtime/venv/bin/pip install -q -r requirements/retrieval.txt -r requirements/dev.txt
+          ~/.cache/harness-runtime/venv/bin/pip install -q --no-cache-dir \
+            -r requirements/retrieval.txt -r requirements/dev.txt
       - name: instalación (la batería asume una instalación viva)
         run: bash core/setup/init-install.sh --org ACME --work-root "$RUNNER_TEMP/work"
       - name: batería

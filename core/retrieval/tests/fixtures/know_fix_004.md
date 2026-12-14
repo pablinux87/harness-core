@@ -2,8 +2,8 @@
 id: know_fix_004
 type: reference
 status: active
-organization: ACME
-client: NORTHWIND
+organization: CLIENT_23
+client: CLIENT_13
 confidence: high
 created: 2026-09-08
 updated: 2026-09-08
@@ -17,10 +17,10 @@ index:
   semantic: true
 ---
 
-# Shared resources — NORTHWIND
+# Shared resources — CLIENT_13
 
 ## Inventory
-- Azure tenant northwind_note-prod
+- Azure tenant CLIENT_12-prod
 - subscription sub-gbf-001
 - Bitbucket workspace gbf-bitbucket
 

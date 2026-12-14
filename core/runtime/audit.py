@@ -11,9 +11,19 @@ from typing import Any
 
 # Redact obvious assignment shapes if they ever leak into messages
 _SECRETISH = re.compile(
-    r"(?i)(PASSWORD\s*=\s*\S+|TOKEN\s*=\s*\S{8,}|API_KEY\s*=\s*\S+|"
-    r"AKIA[0-9A-Z]{16}|BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY|"
-    r"Bearer\s+[A-Za-z0-9\-_\.]{20,})"
+    r"(?i)(?:"
+    # KEY=valor / "key": "valor" / key: valor (JSON o dict de texto)
+    r"(?:PASSWORD|PASSWD|SECRET|TOKEN|API[_-]?KEY|APIKEY)[\"']?\s*[:=]\s*[\"']?[^\s\"',}]{4,}"
+    r"|AKIA[0-9A-Z]{16}"
+    r"|BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY"
+    r"|Bearer\s+[A-Za-z0-9\-_.]{20,}"
+    r")"
+)
+
+
+# Claves de dict cuyo valor es un secreto por definición (aunque no tenga forma de token).
+_SECRET_KEY = re.compile(
+    r"(?i)(?:^|_)(?:password|passwd|pwd|token|secret|api_?key|apikey|authorization|cookie|credential)s?$"
 )
 
 
@@ -21,7 +31,13 @@ def _scrub(obj: Any) -> Any:
     if isinstance(obj, str):
         return _SECRETISH.sub("[REDACTED]", obj)
     if isinstance(obj, dict):
-        return {k: _scrub(v) for k, v in obj.items()}
+        out: dict[Any, Any] = {}
+        for k, v in obj.items():
+            if _SECRET_KEY.search(str(k)) and isinstance(v, (str, int, float)) and str(v):
+                out[k] = "[REDACTED]"
+            else:
+                out[k] = _scrub(v)
+        return out
     if isinstance(obj, list):
         return [_scrub(x) for x in obj]
     return obj

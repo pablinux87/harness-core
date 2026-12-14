@@ -17,7 +17,7 @@ is NOT populated by scanning D:\ / Register projects explicitly in future phases
 
 Esa postura tiene un defecto estructural: si la identidad se deriva de las notas, y las notas son
 justamente lo que está mal escrito, **el error se valida a sí mismo**. Fue exactamente lo que
-pasó: convivían `NORTHWIND`, `NORTHWIND` y `GB-FOODS` sin que nada los contradijera.
+pasó: convivían `CLIENT_12`, `CLIENT_13` y `CLIENT_40` sin que nada los contradijera.
 
 ## Decisión
 
@@ -42,9 +42,9 @@ registro (autoridad)  ←→  árbol WORK (semilla)  ←→  carpetas de Knowled
 **Positivas**
 
 - El vocabulario deja de auto-validarse: hay una fuente externa contra la que comparar.
-- `organization` es una lista **abierta** (se registra), no un enum cerrado — `WAYLAND` convive con
-  `ACME` sin forzar una taxonomía falsa.
-- Las áreas internas (`VEHEMENT`, `PLATAFORMA`, `INTEGRA-PLATFORM`) quedan explícitamente
+- `organization` es una lista **abierta** (se registra), no un enum cerrado — `CLIENT_7` convive con
+  `CLIENT_23` sin forzar una taxonomía falsa.
+- Las áreas internas (`CLIENT_8`, `CLIENT_28`, `CLIENT_16`) quedan explícitamente
   marcadas como **no-clientes**, con bucket `_org`.
 
 **Negativas / costos**
@@ -60,7 +60,7 @@ registro (autoridad)  ←→  árbol WORK (semilla)  ←→  carpetas de Knowled
 - `core/runtime/service.py:873`: el string "no parallel registry" deja de ser cierto y **debe
   actualizarse** para apuntar a este ADR.
 - `config/knowledge.yaml`: el bloque `client_path_aliases` se retira (normalizaba hacia la grafía
-  equivocada, `NORTHWIND: NORTHWIND`); el registro pasa a ser la única fuente de aliases.
+  equivocada, `CLIENT_12: CLIENT_13`); el registro pasa a ser la única fuente de aliases.
 
 ## Relación con el "soft de-scoping" (2026-10)
 

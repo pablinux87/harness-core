@@ -44,6 +44,8 @@ logs/jobs/runs/
 data/jobs/locks/
 # Weekly-versioning operational log (appended on every run)
 logs/git/weekly-versioning.log
+# Lock de flock del weekly-versioning (0 bytes, se crea/borra en cada corrida)
+logs/git/weekly-versioning.lock
 # Estado de la última corrida del job (derivado; lo lee el healthcheck).
 # Cambia en cada corrida, así que versionarlo mete churn en el commit semanal.
 logs/git/weekly-versioning-last.json
@@ -88,3 +90,9 @@ Desktop.ini
 # Identidad privada del vault: NUNCA versionada (ADR-0005)
 vault/identity.txt
 secrets/identity.txt
+
+# reporte generado por pe1 health-check / pe1_preflight.py
+skills/pe1-gke-migration/migrations/_preflight-last.md
+
+# reporte generado por smoke_real_model.py (no es fixture)
+core/retrieval/tests/_smoke_report.json

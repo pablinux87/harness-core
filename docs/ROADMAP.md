@@ -66,7 +66,7 @@ sin acoplar el core a OpenCode. Mismo modelo de aprobación/seguridad.
 ## Workspace ingestion engine
 
 **Estado:** **no implementado**. Ingesta de workspaces heterogéneos (p. ej.
-VIRTUCON) sigue en Nivel 0. Ver `KNOWLEDGE.md` §8–9 para la estrategia futura.
+CLIENT_14) sigue en Nivel 0. Ver `KNOWLEDGE.md` §8–9 para la estrategia futura.
 
 ## Graph retrieval / advanced rerank
 
@@ -76,7 +76,7 @@ expansión por LLM. Ver `RETRIEVAL.md` → *Future extensions*.
 ## Project registry multi-cliente
 
 **Estado:** **implementado** (ADR-0002). `config/project-registry.yaml` está
-`status: active` con `organizations` (ACME, WAYLAND) y los `clients` de nivel
+`status: active` con `organizations` (CLIENT_23, CLIENT_7) y los `clients` de nivel
 1; es la autoridad de identidad para Knowledge.
 
 ## Memoria — interfaces definidas para fases futuras
@@ -95,6 +95,6 @@ expansión por LLM. Ver `RETRIEVAL.md` → *Future extensions*.
 
 ## Fuera de alcance histórico (Phase 2.3)
 
-Embeddings, vector DB, Postgres, plugins de Obsidian, scan/ingest de ACME,
+Embeddings, vector DB, Postgres, plugins de Obsidian, scan/ingest de CLIENT_23,
 registry runtime, hooks/jobs/digest, OpenCode/LiteLLM, credenciales reales,
 master keys reales, scheduler/daemon.

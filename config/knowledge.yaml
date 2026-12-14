@@ -24,7 +24,7 @@ types:
   - course
   - resource
   - secret_reference
-  # 2026-10-22 — adoptado de plat-knowledge-base: los dos tipos que las notas
+  # 2026-10-22 — adoptado de CLIENT_36: los dos tipos que las notas
   # reales ya describían sin nombre. Un `gotcha` no es un `concept`: se busca por
   # el síntoma, no por el tema. Un `incident` no es un `procedure`: conserva la
   # causa raíz y, sobre todo, **lo que NO fue la causa**.
@@ -62,11 +62,11 @@ hierarchy:
     - repository
     - worktree
   rules:
-    - "ACME is organization, never client nor project"
+    - "CLIENT_23 is organization, never client nor project"
     - "canonical ids are stable slugs; filesystem folders are path hints"
     - "org-internal areas live under the reserved segment _org/"
   # Los aliases de grafía ahora viven en config/project-registry.yaml (única fuente).
-  # Se retira el bloque `client_path_aliases` previo: `NORTHWIND: NORTHWIND` normalizaba
+  # Se retira el bloque `client_path_aliases` previo: `CLIENT_12: CLIENT_13` normalizaba
   # hacia la grafía EQUIVOCADA. Ver ADR-0002.
 
 status:
@@ -187,8 +187,8 @@ default_exclusions:
 
 policy:
   auto_ingest_knowledge_vault: false
-  auto_ingest_org: false
-  auto_ingest_other_client: false
+  auto_ingest_CLIENT_23: false
+  auto_ingest_CLIENT_14: false
   require_explicit_client_filter_for_work_retrieval: false
   never_embed_secret_values: true
 
@@ -201,5 +201,5 @@ pilot:
   index_path_windows: "/opt/harness\\tests\\knowledge-pilot\\indexes"
   index_path_wsl: "~/harness-devops/tests/knowledge-pilot/indexes"
   synthetic_only: true
-  real_client_data_forbidden: true
+  real_CLIENT_23_forbidden: true
   real_knowledge_vault_forbidden: true

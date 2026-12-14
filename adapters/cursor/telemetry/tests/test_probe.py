@@ -408,7 +408,7 @@ def test_subagent_stop_drops_summary_and_paths() -> None:
         check("summary reduced to a size", isinstance(record.get("summary_bytes"), int) and record["summary_bytes"] > 0)
         text = "".join(p.read_text(encoding="utf-8") for p in directory.glob("probe-*.ndjson"))
         check("summary text absent", "hunter2" not in text and "credentials" not in text)
-        check("file paths absent", "secrets.env" not in text and "ACME" not in text)
+        check("file paths absent", "secrets.env" not in text and "CLIENT_23" not in text)
         check("task text absent", "SUPERSECRETCANARY" not in text)
 
 

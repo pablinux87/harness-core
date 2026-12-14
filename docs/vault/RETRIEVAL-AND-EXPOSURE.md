@@ -3,11 +3,11 @@
 ## Metadata vs value
 
 ```text
-"¿Qué credenciales necesita VIRTUCON staging?"
+"¿Qué credenciales necesita CLIENT_14 staging?"
   → reference search → variable names + "DB_PASSWORD is in Vault"
   → NO decrypt
 
-"Mostrame DB_PASSWORD de VIRTUCON staging."
+"Mostrame DB_PASSWORD de CLIENT_14 staging."
   → authorize secret_value_expose
   → decrypt → return value
 ```

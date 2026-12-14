@@ -65,7 +65,25 @@ DRY_RUN_MATRIX = [
 ]
 
 
+def _ml_available() -> bool:
+    """El runtime de retrieval (numpy + lancedb) es opcional en el core."""
+    try:
+        import numpy  # noqa: F401
+        import lancedb  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
+    if not _ml_available():
+        print(
+            "SKIP  requiere runtime de retrieval (numpy + lancedb): "
+            "pip install -r requirements/retrieval.txt"
+        )
+        print("\nSUMMARY pass=0 fail=0")
+        return 0
     try:
         from core.runtime.policy import ActionRequest, PolicyDecision, PolicyEngine
         from core.runtime.gateway import ActionGateway
@@ -174,8 +192,8 @@ def main() -> int:
         sessions = SessionStore()
         s = sessions.start()
         check("session ACTIVE", s.state == SessionState.ACTIVE and s.active)
-        sessions.set_context(s.session_id, {"client": {"value": "VIRTUCON"}})
-        check("session context set", sessions.get(s.session_id).context.get("client", {}).get("value") == "VIRTUCON")
+        sessions.set_context(s.session_id, {"client": {"value": "CLIENT_14"}})
+        check("session context set", sessions.get(s.session_id).context.get("client", {}).get("value") == "CLIENT_14")
         ended = sessions.end(s.session_id, terminal="COMPLETED")
         check("session COMPLETED", ended.state == SessionState.COMPLETED and ended.allow_memory_persist)
         try:
@@ -221,16 +239,16 @@ def main() -> int:
         try:
             know = tmp / "knowledge"
             know.mkdir()
-            (know / "01-Work" / "ACME" / "VIRTUCON" / "SHARED").mkdir(parents=True)
-            (know / "01-Work" / "ACME" / "INITECH" / "SHARED").mkdir(parents=True)
-            for client, nid in (("VIRTUCON", "know_acme_pol"), ("INITECH", "know_bn_pol")):
-                (know / "01-Work" / "ACME" / client / "SHARED" / f"{nid}.md").write_text(
+            (know / "01-Work" / "CLIENT_23" / "CLIENT_14" / "SHARED").mkdir(parents=True)
+            (know / "01-Work" / "CLIENT_23" / "CLIENT_1" / "SHARED").mkdir(parents=True)
+            for client, nid in (("CLIENT_14", "know_hk_pol"), ("CLIENT_1", "know_bn_pol")):
+                (know / "01-Work" / "CLIENT_23" / client / "SHARED" / f"{nid}.md").write_text(
                     f"""---
 id: {nid}
 type: concept
 status: active
 scope: WORK
-organization: ACME
+organization: CLIENT_23
 client: {client}
 shared: true
 authority: observed
@@ -268,7 +286,7 @@ index:
                 memory_root=mem,
                 audit_path=audit_f,
                 force_hash_embed=True,
-                context_corpus=know / "01-Work" / "ACME",
+                context_corpus=know / "01-Work" / "CLIENT_23",
             )
 
             cap = rt.capabilities()
@@ -306,8 +324,8 @@ index:
             check("runtime authorization.grant", grant["status"] == "ok")
 
             # context still works
-            c1 = rt.resolve_context("x", structured={"client": "VIRTUCON", "organization": "ACME"})
-            check("explicit VIRTUCON context", c1["status"] == "ok")
+            c1 = rt.resolve_context("x", structured={"client": "CLIENT_14", "organization": "CLIENT_23"})
+            check("explicit CLIENT_14 context", c1["status"] == "ok")
             c2 = rt.resolve_context("generic Azure subscription billing")
             c2_data = c2.get("data") or {}
             check(

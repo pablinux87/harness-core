@@ -1,6 +1,6 @@
 # Alineación de nomenclatura de Knowledge + Vault (read-only). Manual.
 #
-# Por qué existe: convivían `NORTHWIND`, `NORTHWIND` y `GB-FOODS`, y `ACME` se usaba
+# Por qué existe: convivían `CLIENT_12`, `CLIENT_13` y `CLIENT_40`, y `CLIENT_23` se usaba
 # como cliente siendo la organización. El registro explícito (ADR-0002) es la autoridad
 # y este job verifica que Knowledge no se desvíe de él.
 

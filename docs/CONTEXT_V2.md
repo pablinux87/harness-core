@@ -27,7 +27,7 @@ Fixes applied after adversarial audit (minimal, not a redesign):
 2. **Tags are soft** — never promote tag→project/repo/client identity.
 3. **Alias multi-map** — one alias (e.g. Guardian) → many candidates ⇒ AMBIGUOUS.
 4. **Short-alias specificity** — `Alpha` skipped when `Alpha Service` matches a longer entity.
-5. **Parent disambiguation** — `Guardian de PLATAFORMA` narrows repo candidates by known project.
+5. **Parent disambiguation** — `Guardian de CLIENT_28` narrows repo candidates by known project.
 6. **Weak topic tags** — `api`/`cloud`/`devops`/… not NL-matchable.
 
 ## Problem this addresses
@@ -35,9 +35,9 @@ Fixes applied after adversarial audit (minimal, not a redesign):
 Real failure mode:
 
 ```text
-"¿Qué tenemos sobre PLATAFORMA?"
- → project=plataforma resolved from Knowledge
- → require_client_if_multi forced ambiguous (PLATAFORMA is not a client)
+"¿Qué tenemos sobre CLIENT_28?"
+ → project=CLIENT_28 resolved from Knowledge
+ → require_client_if_multi forced ambiguous (CLIENT_28 is not a client)
  → retrieval never ran / wrong path
 ```
 
@@ -55,7 +55,7 @@ Root causes (verified):
 | Policy / Action Gateway / Vault | Authorization |
 | Secret non-exposure | Security |
 | Provenance fields on Knowledge | Auditability |
-| Invalid hierarchy combos (VIRTUCON + Project_Beta) | Consistency |
+| Invalid hierarchy combos (CLIENT_14 + Project_Beta) | Consistency |
 | `require_client_if_multi` when **nothing** scopes the task | Prevent cross-client leakage |
 
 ## What becomes flexible (Context v2 lite)
@@ -63,7 +63,7 @@ Root causes (verified):
 | Mechanism | Behavior |
 |-----------|----------|
 | Optional `client` | Skip multi-client force when `project` / `repository` / `worktree` / org-internal `topics` already scope |
-| Org-scoped projects | Projects in frontmatter **without** `client` (e.g. `plataforma`) are first-class |
+| Org-scoped projects | Projects in frontmatter **without** `client` (e.g. `CLIENT_28`) are first-class |
 | Hyphen aliases | `plat-guardian` → also matches `Guardian` |
 | Soft topics from Knowledge `tags` | OpenCode / LiteLLM / GKE discoverable without new entity classes |
 | `topics` → retrieval `tags` filter | Soft discovery aids retrieval without inventing ontology classes |
@@ -92,7 +92,7 @@ USER TASK
 ## Compatibility
 
 - Existing Knowledge frontmatter unchanged (`organization` / `client?` / `project` / `repository` / `tags`).
-- Existing client-scoped flows (VIRTUCON, …) unchanged.
+- Existing client-scoped flows (CLIENT_14, …) unchanged.
 - MCP `require_client_if_multi` default remains `true` with softer semantics.
 - `projects.list` adds `org_scoped_projects` (additive).
 - No Memory / Vault / Policy schema break.

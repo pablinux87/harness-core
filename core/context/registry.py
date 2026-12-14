@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Iterable
 
 # Reuse retrieval parser without depending on LanceDB/SQLite.
-import sys
+
 
 _RETRIEVAL = Path(__file__).resolve().parents[1] / "retrieval"
 

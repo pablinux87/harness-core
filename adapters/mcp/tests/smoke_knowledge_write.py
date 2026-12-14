@@ -32,7 +32,7 @@ ok = rt.knowledge_write(
     body="Procedimiento de ejemplo sin secretos.",
     title="Demo note",
     note_type="procedure",
-    organization="ACME",
+    organization="CLIENT_23",
     reindex=True,
 )
 assert ok["status"] == "ok", ok

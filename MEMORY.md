@@ -270,4 +270,4 @@ No implementado como retrieval semántico (Phase 2.3). Ver `docs/ROADMAP.md`.
 
 In scope: contracts, vault folders, local CRUD/policy module, tests with fake data, age-based test encryption.
 
-Out of scope: embeddings, vector DB, Postgres, Obsidian plugins, ACME scan/ingest, registry runtime, hooks/jobs/digest, OpenCode/LiteLLM, real credentials, real master keys, scheduler/daemon.
+Out of scope: embeddings, vector DB, Postgres, Obsidian plugins, CLIENT_23 scan/ingest, registry runtime, hooks/jobs/digest, OpenCode/LiteLLM, real credentials, real master keys, scheduler/daemon.

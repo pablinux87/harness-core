@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import os
+
 import shutil
 import tarfile
 import time
@@ -11,7 +11,7 @@ from typing import Any
 
 import yaml
 
-from core.backup.integrity import read_checksums, sha256_file, verify_checksums
+from core.backup.integrity import read_checksums, verify_checksums
 from core.backup.create import inspect_backup, verify_backup_files
 
 

@@ -43,8 +43,29 @@ os.environ["HARNESS_MCP_PROFILE"] = PROFILE
 # Sin esto el servidor arrancaba en `assist`, `harness_context_resolve` quedaba
 # `policy_blocked` y el smoke fallaba por un motivo que no era del protocolo.
 RUN_SH = str(AGENT / "adapters" / "mcp" / "run.sh")
-if os.environ.get("HARNESS_MCP_DIRECT") == "1":
-    CURSOR_CMD = ["bash", "--noprofile", "--norc", RUN_SH]
+
+
+def _inside_wsl_or_posix() -> bool:
+    """True si ya corremos dentro del entorno donde vive el harness.
+
+    Invocar `wsl.exe` desde adentro de WSL (o desde Linux) abre otra instancia
+    con otro cwd y el `run.sh` no encuentra el root: el smoke se cae con
+    TimeoutError. `wsl.exe` sólo tiene sentido si el test corre en Windows
+    nativo y el harness vive en WSL.
+    """
+    if os.name != "nt":
+        return True
+    try:
+        ver = Path("/proc/version").read_text(encoding="utf-8", errors="ignore")
+    except Exception:
+        return False
+    return "microsoft" in ver.lower()
+
+
+_DIRECT = os.environ.get("HARNESS_MCP_DIRECT") == "1" or _inside_wsl_or_posix()
+if _DIRECT:
+    # El perfil se pasa por ARGUMENTO: es lo único que cruza de verdad (ver run.sh).
+    CURSOR_CMD = ["bash", "--noprofile", "--norc", RUN_SH, PROFILE]
 else:
     CURSOR_CMD = [
         WSL,
@@ -183,7 +204,7 @@ def main() -> int:
                 "method": "tools/call",
                 "params": {
                     "name": "harness_context_resolve",
-                    "arguments": {"task": "VIRTUCON Magnolia deployment work"},
+                    "arguments": {"task": "CLIENT_14 CLIENT_20 deployment work"},
                 },
             },
         )
@@ -208,8 +229,8 @@ def main() -> int:
                 "params": {
                     "name": "harness_retrieval_search",
                     "arguments": {
-                        "query": "VIRTUCON deployment architecture",
-                        "filters": {"client": "VIRTUCON"},
+                        "query": "CLIENT_14 deployment architecture",
+                        "filters": {"client": "CLIENT_14"},
                         "top_k": 3,
                         "build_context": False,
                     },

@@ -1,0 +1,5 @@
+# Dependencias del entrypoint portable (harness.py).
+# Versiones fijas: el entrypoint debe ser reproducible.
+#   python -m pip install -r requirements/harness.txt
+pyyaml==6.0.4
+pyrage==1.4.0

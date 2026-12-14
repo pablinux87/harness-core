@@ -45,6 +45,15 @@ fi
 # Sin harness a la vista no hay contrato que proteger. El bypass deliberado sigue
 # siendo `git push --no-verify`, que se ve en la historia del operador.
 
+# Guard de secretos: patrón de contenido / nombre sensible en lo que va al repo.
+SECRETS="${HARNESS_ROOT}/core/git/hooks/guard-secrets.sh"
+if [[ -f "${SECRETS}" ]]; then
+  bash "${SECRETS}" --staged || exit 1
+elif [[ -n "${HARNESS_ROOT}" ]]; then
+  echo "harness hook: hay harness en ${HARNESS_ROOT} pero falta ${SECRETS}" >&2
+  exit 1
+fi
+
 # Gate de captura: las notas de Knowledge necesitan summary/concepts/revisar.
 GATE="${HARNESS_ROOT}/core/git/hooks/knowledge-gate.sh"
 if [[ -n "${HARNESS_ROOT}" && -f "${GATE}" ]]; then

@@ -1,4 +1,11 @@
-# Cursor User Rule (global pointer to the HARNESS)
+# Cursor User Rule — HISTÓRICO (obsoleto desde 2026-12-14)
+
+> **Obsoleto.** Las 3 User Rules se eliminaron de Cursor el 2026-12-14 (decisión:
+> el harness no depende de un IDE; ver `docs/adr/ADR-0009-reglas-por-ide-como-proyecciones.md`).
+> La cobertura global ahora la dan el hook `sessionStart`
+> (`adapters/cursor/hooks/run-session-start.sh`) + `harness-init`/`apply-base` en cada
+> workspace. Este archivo se conserva sólo como referencia histórica del mecanismo
+> anterior (texto canónico de las User Rules que se pegaron a mano).
 
 Cursor does **not** reliably load `~/.cursor/rules/*.mdc` for workspaces outside your
 home directory, and project rules only load when the workspace **is** the harness repo.
@@ -33,7 +40,7 @@ harness_retrieval_search antes de afirmar hechos de clientes/proyectos.
 | MCP (`~/.cursor/mcp.json`) | Yes (global) |
 
 So: in `~/harness-devops` the project rules are native; in any other workspace
-(e.g. `D:\ACME\XXX`) this User Rule + the MCP + the global skills keep the
+(e.g. `D:\CLIENT_23\XXX`) this User Rule + the MCP + the global skills keep the
 contract in force. See `docs/architecture/AGENT-NATIVE-CONFIG.md`.
 
 ## Claude Code: no equivalent needed

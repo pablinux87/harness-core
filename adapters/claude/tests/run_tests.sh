@@ -1,17 +1,6 @@
 #!/usr/bin/env bash
-# Suite del adapter de Claude Code. Read-only: no escribe Knowledge/Memory ni
-# toca ~/.claude (todo el wiring se prueba sobre un settings.json temporal).
-set -euo pipefail
-export PATH="/usr/bin:/bin:${HOME}/.local/bin:${PATH:-}"
-_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HARNESS_ROOT="$(cd "${_HERE}/../../.." && pwd)"
-# shellcheck source=/dev/null
-source "${HARNESS_ROOT}/core/harness_env.sh"
-export PYTHONPATH="${AGENT_ROOT}:${PYTHONPATH:-}"
-PY="${AGENT_PYTHON:-python3}"
-
-rc=0
-"$PY" "${AGENT_ROOT}/adapters/claude/tests/test_force_wsl.py" || rc=$?
-"$PY" "${AGENT_ROOT}/adapters/claude/tests/test_session_start_parity.py" || rc=$?
-"$PY" "${AGENT_ROOT}/adapters/claude/tests/test_wiring.py" || rc=$?
-exit "$rc"
+# Shim (RULES §5): la logica vive en adapters/claude/tests (3 suites).
+set -uo pipefail
+_h="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${AGENT_ROOT:-$(cd "${_h}/../../.." && pwd)}/core/harness_env.sh"
+exec "${AGENT_PYTHON:-python3}" -u "${AGENT_ROOT}/core/run_tests.py" --all "${_h}/test_force_wsl.py" "${_h}/test_session_start_parity.py" "${_h}/test_wiring.py"

@@ -102,11 +102,11 @@ missing. If a gap changes the outcome, ask **before** acting.
 
 | Boundary | Meaning | Examples |
 |----------|---------|----------|
-| **LOCAL** | Todo lo que vive en esta máquina, bajo control del operador | `~/harness-devops`, `knowledge`, `D:\ACME`, `D:\PROJECTS`, `D:\COURSES`, `D:\TOOLS` |
+| **LOCAL** | Todo lo que vive en esta máquina, bajo control del operador | `~/harness-devops`, `knowledge`, `D:\CLIENT_23`, `D:\PROJECTS`, `D:\COURSES`, `D:\TOOLS` |
 | **EXTERNAL** | Fuera del plano de control local | remotes, SaaS, email, cloud APIs, public repos, third-party agents |
 
 - Entre dos rutas LOCAL **no hay frontera que cuidar**: `~/harness-devops` y
-  `D:\ACME` son las dos locales. Lo que decide si una acción se gatea es el
+  `D:\CLIENT_23` son las dos locales. Lo que decide si una acción se gatea es el
   **impacto** (§3), no la carpeta donde vive el archivo.
 - Ser LOCAL no hace publicable un dato: §9 (valores de secretos nunca en texto plano,
   SoT = Vault `.age`) y §11 (backup ≠ publicación) valen en todos los territorios.
@@ -144,10 +144,27 @@ is already in Linux spawns a second distro by interop and loses cwd, venv and
 > `force-wsl` re-encodan el payload en base64, pero sólo pueden hacerlo si el comando
 > les llega entero. Si ya estás en bash, el problema no existe.
 
-**Harness scripting preference:**
+<!-- ide-rule: {"name": "scripting", "alwaysApply": false, "description": "Scripting del harness — POSIX siempre (bash o Python). PowerShell prohibido.", "globs": ["**/*.sh", "**/*.bash", "**/*.py"]} -->
+**Harness scripting rule — Python first (multi-OS):**
 
-- **bash** for glue / thin wrappers / env / calling CLIs
-- **Python** for real logic, parsing, tests, non-trivial automation
+- **Python (default)** para todo script con lógica: parsing, archivos, JSON/YAML,
+  tests, automatización. **Sólo stdlib** (`pathlib`, `json`, `subprocess`, `shutil`,
+  `argparse`, `tempfile`): sin dependencias nuevas, corre en 3.10+.
+- **bash** sólo como *shim* de arranque (≤10 líneas: exportar env + `exec python3 …`)
+  cuando un cliente exige un ejecutable `.sh`, y para comandos ad-hoc de una línea.
+- **Nunca** la misma herramienta en `.sh` + `.ps1` + `.py`: **un `.py` corre en WSL,
+  Linux y Windows nativo**. Es un archivo en vez de tres.
+- Si un `.sh` pasa de ~10 líneas o tiene `if`/`for`/parsing → es Python.
+
+Por qué (y por qué no cuesta tokens): un solo archivo multi-SO en lugar de tres
+variantes significa menos contexto que leer y menos deriva entre plataformas; Python
+resuelve gratis lo que en bash es frágil (rutas con espacios, `\` de Windows, UTF-8,
+JSON/YAML, errores con traza). `core/setup/check-scripts.py` avisa si aparece un
+`.sh` nuevo que no esté en `tools/bash-allowlist.txt`.
+
+**La invocación sigue la tabla de arriba**: `wsl -e bash -lc` sólo desde un host
+Windows; si ya corrés en WSL/Linux, no envuelvas. Un script Python no cambia esa
+regla — cambia en qué lenguaje se escribe lo que corre adentro.
 
 If a command's syntax is fragile (heredoc, `$()`, nested quotes), write a `.sh` or
 `.py` temp script and run it from the POSIX shell — never fight escaping through the
@@ -160,6 +177,7 @@ D:\PROJECTS\X  →  /mnt/d/PROJECTS/X
 ```
 
 Config: `config/execution.yaml`.
+<!-- /ide-rule -->
 
 ## 6. Context & retrieval
 
@@ -188,6 +206,22 @@ Config: `config/execution.yaml`.
 - Select the **smallest** workflow that fits the task.
 - Complex/risky coding may use isolated Git worktrees — **implemented** (`git.v1`: list/create/remove, Policy-gated; auto-creación apagada). Ver `ARCHITECTURE.md` §8/§15.
 
+<!-- ide-rule: {"name": "skill-value-filter", "alwaysApply": false, "description": "Evaluar con sinceridad si una skill nueva aporta valor real antes de crearla."} -->
+### Filtro de valor para skills
+
+Antes de proponer crear una skill, evaluar si aporta valor real:
+
+- Veredicto: `Sí` / `No` / `Esperar` + una frase concreta del porqué.
+- Impacto: `Alto` / `Medio` / `Bajo`.
+- Siguiente paso: crear ahora, postergar o no crear.
+
+**Sí:** flujo frecuente, riesgo de error manual, salida estable/reutilizable, ahorro claro.
+**No:** tarea puntual/rara, sin patrón estable, complejidad sin ahorro.
+**Esperar:** señales de repetición pero evidencia insuficiente.
+
+Regla de honestidad: priorizar criterio práctico sobre entusiasmo por automatizar.
+<!-- /ide-rule -->
+
 ## 9. External agents & secrets
 
 - External agents (e.g. OpenCode): la delegación **existe hoy vía la skill `opencode-delegate`**; la interfaz core `agent.delegate(...)` sigue siendo futura (`docs/ROADMAP.md`). Mismo modelo de seguridad/aprobación en ambos casos.
@@ -198,6 +232,7 @@ Config: `config/execution.yaml`.
 - Secret values may only be accessed through the controlled Vault path — policy actions `secret_value_retrieve` / `secret_value_expose` (MCP: `harness_secret_retrieve`, opt-in perfil `full`) — subject to context and explicit authorization, never via normal retrieval.
 - Hard DENY remains for persisting secret values into Memory/Knowledge/logs.
 
+<!-- ide-rule: {"name": "secrets", "alwaysApply": true, "description": "Secretos — SIEMPRE `.age` local + referencia; 1P además. NUNCA plaintext."} -->
 ### Generate / rotate lifecycle (hard, normative)
 
 Fixed order when generating or rotating a secret:
@@ -211,6 +246,14 @@ Fixed order when generating or rotating a secret:
 `.age` + reference is **mandatory**; 1Password is **additional**. Never park the value
 in `~/.cache/**`, `/tmp`, `*.txt`, "for now" scripts, chat, Knowledge/Memory, or Jira.
 `AGENTS.md` carries the compact summary; this section is the normative version.
+**Compartir con un tercero:** única vía = link de share de 1Password con **15 días**
+(`skills/1password-CLIENT_23/scripts/share-item.sh`). Con correo → `--emails`; sin
+correo → link abierto. PROHIBIDO crear cuentas/usuarios/invitaciones (`op user
+provision`, "Invite") aunque el destinatario no tenga 1Password; sólo con pedido
+explícito del operador. El default del CLI (`--expires-in 7d`) es un error: siempre 15
+días. Detalle: skill `1password-CLIENT_23`.
+
+<!-- /ide-rule -->
 
 ### Auth por proveedor (cross-tool — variables y método, nunca valores)
 
@@ -221,12 +264,13 @@ rules, o ninguno): el mismo dato tenía que escribir todo comando de git/API por
 cuenta. Lo que deba regir en **todas** las tools vive en el contrato; el `.mdc` queda
 como detalle propio de Cursor.
 
+<!-- ide-rule: {"name": "bitbucket-auth", "alwaysApply": true, "description": "Credenciales Bitbucket Cloud API — Vault (.age) o runtime env pre-autorizado; nunca plaintext en repos/chats."} -->
 **Bitbucket Cloud**
 
 - **Git (clone/fetch/push) → SSH, sin 1Password y sin token.** Llave `~/.ssh/id_ed25519`
   (comentario `dev@acme.example`); `~/.ssh/config` ya tiene el bloque
   `Host bitbucket.org` (`User git`, `IdentityFile`, `IdentitiesOnly`) → determinista.
-  Remotos `git@bitbucket.org:onemultiplica/<repo>.git`. Verificar: `ssh -T git@bitbucket.org`
+  Remotos `git@bitbucket.org:CLIENT_34/<repo>.git`. Verificar: `ssh -T git@bitbucket.org`
   → "authenticated via ssh key."
 - **API REST (repos, PRs, permisos) → token del Vault.** Variables `BITBUCKET_USERNAME`
   (email Atlassian) + `BITBUCKET_API_TOKEN`; auth HTTP Basic (usuario + token).
@@ -237,16 +281,21 @@ como detalle propio de Cursor.
   proceso hijo y **nunca imprime el valor**. Vía local equivalente, si el archivo existe:
   `source ~/.cursor/secrets/bitbucket-auth.env` (symlink Windows↔WSL). Las dos están
   pre-autorizadas; elegir una y no mezclar. La política lo expresa en `config/policy.yaml`
-  (`rules.pre_authorized_targets`, prefijo `vault://ACME/org/Bitbucket/`) y no
+  (`rules.pre_authorized_targets`, prefijo `vault://CLIENT_23/org/Bitbucket/`) y no
   sobrescribe ningún hard DENY.
   Invariantes que **no** cambian: el valor nunca se imprime, ni se escribe en
   Knowledge/Memory/logs/commits/chat, ni se envía fuera de la máquina. `secret_value_expose`
   (mostrar el valor) sigue requiriendo aprobación explícita. Preferir SSH para git.
+<!-- /ide-rule -->
 
+<!-- ide-rule: {"name": "azure-devops-auth", "alwaysApply": true, "description": "Credenciales Azure DevOps API — SIEMPRE desde el Vault (.age), nunca plaintext."} -->
 **Azure DevOps**
 
 - **API → PAT del Vault.** Variable `AZURE_DEVOPS_EXT_PAT` (y opcional `AZURE_DEVOPS_ORG`);
   auth HTTP Basic (`base64(:PAT)`, usuario vacío).
+- **Nunca** pegar el PAT en rules, chats, `CASO.md`, logs ni repos.
+- Preferir scripts/API read-only vía WSL cuando aplique.
+<!-- /ide-rule -->
 
 Común a los dos: `~/.cursor/secrets/` puede contener **runtime env** pre-autorizado
 (hoy existe `bitbucket-auth.env`, symlink Windows↔WSL). No es el SoT y no se busca ahí
@@ -283,6 +332,7 @@ Knowledge, Memory, logs or any client repository.
 > Knowledge, Memory, logs y cualquier repo de cliente.
 > Ver `docs/adr/ADR-0001-vault-identity-versioned-in-private-repo.md`.
 
+<!-- ide-rule: {"name": "git-attribution", "alwaysApply": true, "description": "Nunca atribuir al agente (Cursor o Claude) en commits, PRs ni artefactos subidos a repos remotos."} -->
 ## 12. Git & remote attribution
 
 Nothing bound for a remote may carry **agent** attribution — Cursor **or** Claude.
@@ -314,3 +364,4 @@ Nothing bound for a remote may carry **agent** attribution — Cursor **or** Cla
 
 The Cursor-specific detection detail stays in `.cursor/rules/git-attribution.mdc`;
 this section is the cross-agent normative rule.
+<!-- /ide-rule -->

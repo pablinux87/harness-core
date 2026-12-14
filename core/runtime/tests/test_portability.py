@@ -155,20 +155,20 @@ class TestHarnessPaths(unittest.TestCase):
             self.assertTrue(
                 rt._context_corpus is None
                 or not Path(rt._context_corpus).is_dir()
-                or "ACME" not in str(rt._context_corpus)
+                or "CLIENT_23" not in str(rt._context_corpus)
             )
 
-    def test_g_no_multiplica_or_mntd_defaults_in_core(self) -> None:
+    def test_g_no_CLIENT_23_or_mntd_defaults_in_core(self) -> None:
         # Sobre el **código**, no sobre la prosa, y con el mismo criterio en los cuatro
         # archivos: `harness_paths.py` documenta en su docstring que los índices no van
         # en `/mnt/d` (DrvFs), y `service.py` y `harness_env.sh` explican la regla en un
         # comentario. Eso *es* la regla; leer el texto crudo la confundía con romperla.
         env_code = _sh_code(AGENT / "core" / "harness_env.sh")
-        self.assertNotIn("../ACME", env_code)
-        self.assertNotIn("sibling named ACME", env_code)
+        self.assertNotIn("../CLIENT_23", env_code)
+        self.assertNotIn("sibling named CLIENT_23", env_code)
         # Un default de org o una ruta de máquina tiene que ser un literal de código.
-        # Buscar `"/mnt/d"`/`ACME` en los literales cubre también el caso de la
-        # ruta armada por partes (`Path(...) / "01-Work" / "ACME"`), que un
+        # Buscar `"/mnt/d"`/`CLIENT_23` en los literales cubre también el caso de la
+        # ruta armada por partes (`Path(...) / "01-Work" / "CLIENT_23"`), que un
         # `assertNotIn` sobre el patrón completo dejaba pasar.
         for rel in (
             "core/runtime/service.py",
@@ -178,7 +178,7 @@ class TestHarnessPaths(unittest.TestCase):
         ):
             literals = _code_strings(AGENT / rel)
             self.assertFalse(
-                [s for s in literals if "/mnt/d" in s or "ACME" in s],
+                [s for s in literals if "/mnt/d" in s or "CLIENT_23" in s],
                 f"{rel} hardcodea una organización o una ruta de máquina: {literals}",
             )
 
@@ -213,11 +213,15 @@ class TestHarnessPaths(unittest.TestCase):
         self.assertNotIn("wsl.exe", run_sh)
         self.assertNotIn("/mnt/d/AGENT", run_sh)
         self.assertIn("harness_env.sh", run_sh)
-        # El perfil de superficie se elige **por argumento**, y el argumento gana: es lo
-        # único que cruza el `wsl.exe` anidado desde Cursor/Claude, donde un `"env": {}`
-        # del `mcp.json` no llega. Sin esto el perfil quedaba siempre en `assist` y la
-        # superficie ampliada documentada era inalcanzable (verificado 2026-10-16).
-        self.assertIn('_PROFILE="${1:-', run_sh)
+        # La lógica del lanzador vive en launch.py (RULES §5: run.sh es shim de 8
+        # líneas). El perfil se elige **por argumento** y el argumento gana sobre la
+        # env: es lo único que cruza el `wsl.exe` anidado desde Cursor/Claude, donde
+        # un `"env": {}` del `mcp.json` no llega (verificado 2026-10-16).
+        launch = (AGENT / "adapters" / "mcp" / "launch.py").read_text(encoding="utf-8")
+        self.assertNotIn("wsl.exe", launch)
+        self.assertNotIn("/mnt/d/AGENT", launch)
+        self.assertIn('argv[1] if len(argv) > 1', launch)
+        self.assertIn('os.environ.get("HARNESS_MCP_PROFILE", "assist")', launch)
         # Y se verifica por comportamiento, no por texto: un perfil desconocido corta
         # antes de necesitar Python (rc=2), así que no puede ampliar la superficie en
         # silencio. Corre en milisegundos: el `case` está antes del `source`.

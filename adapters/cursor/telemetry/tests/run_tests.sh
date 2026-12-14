@@ -1,14 +1,6 @@
 #!/usr/bin/env bash
-# Phase 2.12.0 — observe-only probe tests. No Knowledge/Memory/WORK mutation.
-set -euo pipefail
-export PATH="/usr/bin:/bin:${HOME}/.local/bin:${PATH:-}"
-_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HARNESS_ROOT="$(cd "${_HERE}/../../../.." && pwd)"
-# shellcheck source=../../../core/harness_env.sh
-source "${HARNESS_ROOT}/core/harness_env.sh"
-export PYTHONPATH="${AGENT_ROOT}:${PYTHONPATH:-}"
-PY="${AGENT_PYTHON}"
-rc=0
-"$PY" "${AGENT_ROOT}/adapters/cursor/telemetry/tests/test_probe.py" || rc=$?
-"$PY" "${AGENT_ROOT}/adapters/cursor/telemetry/tests/test_session_start.py" || rc=$?
-exit "$rc"
+# Shim (RULES §5): la logica vive en adapters/cursor/telemetry/tests (2 suites).
+set -uo pipefail
+_h="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${AGENT_ROOT:-$(cd "${_h}/../../.." && pwd)}/core/harness_env.sh"
+exec "${AGENT_PYTHON:-python3}" -u "${AGENT_ROOT}/core/run_tests.py" --all "${_h}/test_probe.py" "${_h}/test_session_start.py"

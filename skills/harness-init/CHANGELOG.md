@@ -20,7 +20,7 @@
 Guard de **artefactos tool-only** (skills y agents). v0.5 hizo agnóstico el template
 pero no verificaba el estado real de los hijos.
 
-- **Caso que lo originó**: GLOBEX tenía seis skills `lm-*` y tres agents
+- **Caso que lo originó**: CLIENT_18-MERLIN tenía seis skills `lm-*` y tres agents
   viviendo **solo** en `.local-context/.cursor/skills` y `.local-context/.cursor/agents`.
   Claude Code no los veía, no estaban versionados en el padre y `verify_base.py`
   decía OK.
@@ -34,7 +34,7 @@ pero no verificaba el estado real de los hijos.
 - **`wire_project_skills.sh`**: cablea `<CLAVE>/agents/` → `.cursor/agents` +
   `.claude/agents` cuando existe.
 - **Template del hijo**: fila de agents + regla de agnosticismo.
-- **GLOBEX**: skills y agents movidos a `skills-projects/GLOBEX/`,
+- **CLIENT_18-MERLIN**: skills y agents movidos a `skills-projects/CLIENT_18-MERLIN/`,
   alta en `config/project-skills.tsv`, junctions para Cursor y Claude Code.
 
 ## 0.5 — 2026-10-16
@@ -68,7 +68,7 @@ Paridad real **Cursor ↔ Claude Code** (v0.4 había dejado simétricas solo las
 Tercera clase de skills (**de dominio**) y fin del versionado a mano:
 
 - **Skills de dominio**: nuevo root `skills-domains/<DOMINIO>/` + mapa
-  `config/domain-skills.tsv`. Un *knowledge domain* (VEHEMENT) **no es un cliente**,
+  `config/domain-skills.tsv`. Un *knowledge domain* (CLIENT_8) **no es un cliente**,
   así que con el modelo de v0.3 sus skills no tenían destino: quedaban en el
   workspace sin versión y sin junction `.claude/skills` (invisibles a Claude Code).
   Misma mecánica que *de proyecto*, distinto **alcance**.
@@ -94,11 +94,11 @@ Tercera clase de skills (**de dominio**) y fin del versionado a mano:
 
 ### Aplicado en esta versión
 
-- VEHEMENT: las 6 skills domain-local (`VEHEMENT-preflight`, `VEHEMENT-inventario`,
-  `VEHEMENT-costos`, `VEHEMENT-caso`, `VEHEMENT-ejecucion`, `cloudrun-static-lift`)
-  se movieron de `D:\ACME\VEHEMENT\.cursor\skills\` a
-  `skills-domains/VEHEMENT/` (ahora versionadas en el repo del padre) y se cablearon
-  los dos junctions. Refresh de VEHEMENT v0.2 → v0.4.
+- CLIENT_8: las 6 skills domain-local (`CLIENT_8-preflight`, `CLIENT_8-inventario`,
+  `CLIENT_8-costos`, `CLIENT_8-caso`, `CLIENT_8-ejecucion`, `cloudrun-static-lift`)
+  se movieron de `D:\CLIENT_23\CLIENT_8\.cursor\skills\` a
+  `skills-domains/CLIENT_8/` (ahora versionadas en el repo del padre) y se cablearon
+  los dos junctions. Refresh de CLIENT_8 v0.2 → v0.4.
 
 ### Pendiente
 
@@ -129,9 +129,9 @@ Separación de **skills por alcance** (el invariante de skills se reencuadra):
 ### Aplicado en esta versión
 
 Movidos 4 skills de cliente fuera del pool global (con `git mv`, historia
-preservada): `northwind_note-{azure-rg-bootstrap,migration-e2e,site-migration}` →
-`skills-projects/NORTHWIND/`; `MASSIVE-aws` → `skills-projects/MASSIVE/`.
-Pool global 25 → 21. Junctions creadas en los workspaces NORTHWIND y MASSIVE.
+preservada): `CLIENT_12-{azure-rg-bootstrap,migration-e2e,site-migration}` →
+`skills-projects/CLIENT_12/`; `CLIENT_31-jofre-aws` → `skills-projects/CLIENT_31-JOFRE/`.
+Pool global 25 → 21. Junctions creadas en los workspaces CLIENT_12 y CLIENT_31-JOFRE.
 
 ## 0.2 — 2026-10-01
 
@@ -144,7 +144,7 @@ Cambio de filosofía: el mini-harness deja de ser "puntero fino" y pasa a ser
   viven en el padre.
 - **Rule `harness.mdc` gestionada** (marcador `HARNESS-MANAGED`), `alwaysApply`.
 - **Applier idempotente** `scripts/apply_base.py` + `apply-base.sh`:
-  - `--all` estandariza los 16 workspaces de `D:\ACME`.
+  - `--all` estandariza los 16 workspaces de `D:\CLIENT_23`.
   - preserva el contenido local (prepend si no hay marcadores; replace entre
     marcadores si ya existen) con backup `.bak-<ts>`.
   - respalda y adopta una `harness.mdc` ajena.
@@ -159,14 +159,14 @@ Cambio de filosofía: el mini-harness deja de ser "puntero fino" y pasa a ser
 
 ### Aplicado en esta versión
 
-`apply-base.sh --all` corrido sobre `INITECH, VEHEMENT, EVG, FIATC, NORTHWIND,
-VIRTUCON, INTEGRA-PLATFORM, KOBHO-LABS, GLOBEX, MAGNOLIA, MIXER-PACK,
-ACME, PLAN-SEGURO, PLATAFORMA, PRESIDENTE, MASSIVE` → 16/16 OK,
+`apply-base.sh --all` corrido sobre `CLIENT_1, CLIENT_8, CLIENT_9, CLIENT_11, CLIENT_12,
+CLIENT_14, CLIENT_16, CLIENT_17, CLIENT_18-MERLIN, CLIENT_20, CLIENT_22,
+CLIENT_23, CLIENT_27, CLIENT_28, CLIENT_29, CLIENT_31-JOFRE` → 16/16 OK,
 `verify-base.sh --all` → 0 blocks.
 
 ## 0.1 — 2026-08-13
 
-Primera versión. Extraído de GLOBEX Merlin (multi-root, harness fuera de clones, WSL, memoria como mapa, preflight por script).
+Primera versión. Extraído de CLIENT_18 Merlin (multi-root, harness fuera de clones, WSL, memoria como mapa, preflight por script).
 
 - Núcleo: AGENTS, mapa vivo, SPEC-VERSION, preflight, WSL
 - Opt-in: `docs/`, `ops/`, `secrets/` (o los nombres que el proyecto ya use)

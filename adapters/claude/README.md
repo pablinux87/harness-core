@@ -40,7 +40,7 @@ ninguno.
 ## Wiring (this repo)
 
 - `CLAUDE.md` (repo root) → imports `@AGENTS.md` only. No duplication. `RULES.md`
-  is deliberately **not** imported (on-demand, 14 KB re-sent per request); read it
+  is deliberately **not** imported (on-demand, ~22 KB re-sent per request); read it
   before touching push, secrets, deploy/apply, territory or backup work.
 - `.mcp.json` (repo root) → declares `personal-ai-harness` (stdio via WSL → `adapters/mcp/run.sh`).
 

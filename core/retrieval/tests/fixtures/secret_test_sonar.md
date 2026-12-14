@@ -2,8 +2,8 @@
 id: secret_test_sonar
 type: secret_reference
 status: confirmed
-organization: ACME
-client: NORTHWIND
+organization: CLIENT_23
+client: CLIENT_13
 service: sonar
 confidence: high
 created: 2026-09-08

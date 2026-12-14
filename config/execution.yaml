@@ -40,7 +40,7 @@ indexing:
   # RULES.md §2 (no escanear/ingerir un árbol sin request que lo nombre) y §3
   # (bulk-ingest → aprobación, por ESCALA). No confiar en esta lista como gate.
   #
-  # `auto_index_multiplica` se retiró el 2026-10-16: nombraba el eje PERSONAL/WORK
+  # `auto_index_CLIENT_23` se retiró el 2026-10-16: nombraba el eje PERSONAL/WORK
   # retirado (ADR-0004). Hoy el árbol de clientes se gatea por escala, como
   # cualquier otra ruta de esta máquina.
   recursive_scan_d_drive: false

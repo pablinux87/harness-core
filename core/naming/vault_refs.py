@@ -1,9 +1,9 @@
 """Alineación de nomenclatura en las referencias del Vault (metadata, nunca ciphertext).
 
 Las `vault/references/*.yaml` son metadata de secretos cifrados. Repetían el mismo
-defecto que Knowledge: `ACME` usado como **cliente** cuando es la **organización**,
-y `Kobho-Labs` / `onemultiplica` como organizaciones cuando son un cliente de ACME
-y un alias de ACME respectivamente.
+defecto que Knowledge: `CLIENT_23` usado como **cliente** cuando es la **organización**,
+y `CLIENT_17` / `CLIENT_34` como organizaciones cuando son un cliente de CLIENT_23
+y un alias de CLIENT_23 respectivamente.
 
 Diseño:
   - `configuration_identity` NO se inventa: es una función pura de
@@ -42,20 +42,20 @@ ORG_LEVEL = "_org"
 
 # id de referencia → campos corregidos. Sólo se listan los que cambian.
 CORRECTIONS: Dict[str, Dict[str, str]] = {
-    # — recursos de la ORGANIZACIÓN (no de un cliente): `ACME` sobraba como client
-    "secref_1789425144_9ada96e2": {"organization": "ACME", "client": ORG_LEVEL},
-    "secref_1789425787_2472756b": {"organization": "ACME", "client": ORG_LEVEL},
-    "secref_1789425787_63e8476e": {"organization": "ACME", "client": ORG_LEVEL},
-    "secref_1789425789_9dd8b333": {"organization": "ACME", "client": ORG_LEVEL},
-    "secref_1790700672_a92695a1": {"organization": "ACME", "client": ORG_LEVEL},
-    "secref_1790700672_e2a398df": {"organization": "ACME", "client": ORG_LEVEL},
-    # — proyecto de NORTHWIND (EVG): el cliente es EVG, no ACME
-    "secref_1790979153_924b31f0": {"client": "EVG", "project": "acme_task"},
-    "secref_1790979190_bec14568": {"client": "EVG", "project": "acme_task"},
-    # — KOBHO-LABS es cliente de ACME, no una organización propia
-    "secref_1789425789_072f0b18": {"organization": "ACME", "client": "KOBHO-LABS"},
-    # — WAYLAND: organización propia, sin nivel cliente
-    "secref_1789425788_f74c2c36": {"organization": "WAYLAND", "client": ORG_LEVEL},
+    # — recursos de la ORGANIZACIÓN (no de un cliente): `CLIENT_23` sobraba como client
+    "secref_1789425144_9ada96e2": {"organization": "CLIENT_23", "client": ORG_LEVEL},
+    "secref_1789425787_2472756b": {"organization": "CLIENT_23", "client": ORG_LEVEL},
+    "secref_1789425787_63e8476e": {"organization": "CLIENT_23", "client": ORG_LEVEL},
+    "secref_1789425789_9dd8b333": {"organization": "CLIENT_23", "client": ORG_LEVEL},
+    "secref_1790700672_a92695a1": {"organization": "CLIENT_23", "client": ORG_LEVEL},
+    "secref_1790700672_e2a398df": {"organization": "CLIENT_23", "client": ORG_LEVEL},
+    # — proyecto de CLIENT_12 (CLIENT_9): el cliente es CLIENT_9, no CLIENT_23
+    "secref_1790979153_924b31f0": {"client": "CLIENT_9", "project": "CLIENT_9-CLIENT_21"},
+    "secref_1790979190_bec14568": {"client": "CLIENT_9", "project": "CLIENT_9-CLIENT_21"},
+    # — CLIENT_17 es cliente de CLIENT_23, no una organización propia
+    "secref_1789425789_072f0b18": {"organization": "CLIENT_23", "client": "CLIENT_17"},
+    # — CLIENT_7: organización propia, sin nivel cliente
+    "secref_1789425788_f74c2c36": {"organization": "CLIENT_7", "client": ORG_LEVEL},
 }
 
 # Decisión humana pendiente: NO se toca.

@@ -30,7 +30,7 @@ class DeterministicExpander(QueryExpander):
     """Test/dev expander with bounded canned expansions."""
 
     MAP = {
-        "magnolia": ["tomcat", "jakarta", "cms migration"],
+        "CLIENT_20": ["tomcat", "jakarta", "cms migration"],
         "arregla": ["troubleshooting", "fix", "runbook"],
         "tenant": ["azure", "subscription", "shared"],
     }

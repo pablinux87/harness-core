@@ -2,7 +2,7 @@
 name: skill-scanner
 description: >-
   Motor de seguridad de bajo nivel para skills (Sentry). Lo invoca `skill-audit`;
-  no es la entrada para auditar una skill ACME. Usar solo si `skill-audit`
+  no es la entrada para auditar una skill CLIENT_23. Usar solo si `skill-audit`
   no está disponible o si el operador pide el scanner crudo.
 allowed-tools: Read, Grep, Glob, Bash
 ---

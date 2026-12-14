@@ -18,7 +18,7 @@ Technical contract for production Knowledge retrieval.
 | Qdrant Edge | Experimental / not default |
 | Docker | Not required |
 | Auto full-vault ingest | **No** |
-| Auto ACME ingest | **No** |
+| Auto CLIENT_23 ingest | **No** |
 
 ## Why these choices
 
@@ -98,14 +98,14 @@ $PY -m core.retrieval.cli index --changed
 $PY -m core.retrieval.cli rebuild
 
 # Search
-$PY -m core.retrieval.cli search "Tomcat 10 Jakarta" --client NORTHWIND --top-k 10
+$PY -m core.retrieval.cli search "Tomcat 10 Jakarta" --client CLIENT_13 --top-k 10
 ```
 
 For tests, add `--test-embed` to avoid downloading the real model.
 
-## KB de plataforma (espejo del repo del equipo)
+## KB de CLIENT_28 (espejo del repo del equipo)
 
-El conocimiento del equipo vive en `onemultiplica/plat-knowledge-base`. Se espeja
+El conocimiento del equipo vive en `CLIENT_34/CLIENT_36`. Se espeja
 **fuera del repo** y entra al mismo índice: no hay un segundo sistema que consultar.
 
 ```bash
@@ -114,7 +114,7 @@ bash ~/harness-devops/core/knowledge/sync_platform_kb.sh --status   # qué hay y
 bash ~/harness-devops/core/knowledge/sync_platform_kb.sh --no-index # sólo traer el repo
 ```
 
-- Espejo: `${AGENT_RUNTIME_ROOT}/mirrors/plat-knowledge-base`; stamp `.sync-rev` al lado.
+- Espejo: `${AGENT_RUNTIME_ROOT}/mirrors/CLIENT_36`; stamp `.sync-rev` al lado.
 - Raíces indexadas: `conocimiento/` y `clientes/` vía `AGENT_KNOWLEDGE_EXTRA_ROOTS`
   (`plat-kb=<ruta>/conocimiento:plat-kb=<ruta>/clientes`). El resto del repo
   (`AGENTS.md`, `plantillas/`, `skills/`) es maquinaria de contribución y **no** se indexa.
@@ -129,7 +129,7 @@ bash ~/harness-devops/core/knowledge/sync_platform_kb.sh --no-index # sólo trae
 
 El contexto resuelto **reordena**, no filtra. Un filtro duro sobre un campo que el
 corpus no completa devuelve 0 y se lee como "no hay evidencia"; con boost, una nota
-de plataforma (sin `client`) sigue apareciendo y una de otro cliente queda abajo.
+de CLIENT_28 (sin `client`) sigue apareciendo y una de otro cliente queda abajo.
 Los filtros **explícitos** del llamador siguen siendo duros. Pesos en
 `config/retrieval.yaml: scoping`.
 

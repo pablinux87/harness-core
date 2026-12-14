@@ -32,9 +32,9 @@ Override identity: `AGENT_VAULT_IDENTITY`.
 
 `configuration_identity` example:
 
-`ACME/VIRTUCON/synthetic-pilot/synth-repo/staging/database`
+`CLIENT_23/CLIENT_14/synthetic-pilot/synth-repo/staging/database`
 
-`original_path` is provenance only. Deleting `D:\ACME` must not delete Vault artifacts.
+`original_path` is provenance only. Deleting `D:\CLIENT_23` must not delete Vault artifacts.
 
 ## Payload format
 

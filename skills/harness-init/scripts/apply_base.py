@@ -39,7 +39,7 @@ from pathlib import Path
 def to_native(raw: str | Path) -> Path:
     """Convierte `D:/X` o `D:\\X` a `/mnt/d/X` cuando corremos en Linux/WSL.
 
-    Los backslashes importan: el registro YAML escribe `work_dir: "D:\\\\ACME"`
+    Los backslashes importan: el registro YAML escribe `work_dir: "D:\\\\CLIENT_23"`
     y en POSIX `Path("/srv/acme")` es **un solo componente** (no arranca con
     `D:`), así que la conversión se salteaba y el path quedaba como el literal
     inexistente. Efecto medido 2026-12-04: `discover_targets()` devolvía vacío y
@@ -126,7 +126,7 @@ EXCLUSIONS = HARNESS_ROOT / "config" / "harness-init.yaml"
 
 
 def load_exclusions() -> dict[str, dict]:
-    """`{"EVG/acme_task": {reason, decided, ...}}` desde `config/harness-init.yaml`.
+    """`{"CLIENT_9/CLIENT_9-CLIENT_21": {reason, decided, ...}}` desde `config/harness-init.yaml`.
 
     Una exclusión es una decisión con motivo y fecha, no un olvido. Se declara ahí para
     que `--all` no la toque y `verify_base` explique por qué. Sin el archivo: `{}`
@@ -147,8 +147,8 @@ def load_exclusions() -> dict[str, dict]:
 def exclusion_key(workspace: Path) -> str | None:
     """Clave de exclusión que matchea el workspace, o `None`.
 
-    Se compara por sufijo para no atarse a la letra del disco: `EVG/acme_task` matchea
-    `/srv/acme/EVG/acme_task`. La clave más larga gana.
+    Se compara por sufijo para no atarse a la letra del disco: `CLIENT_9/CLIENT_9-CLIENT_21` matchea
+    `/srv/acme/CLIENT_9/CLIENT_9-CLIENT_21`. La clave más larga gana.
     """
     exclusions = load_exclusions()
     if not exclusions:
@@ -178,7 +178,7 @@ def discover_targets() -> list[Path]:
     entrada sin carpeta (p.ej. un cliente archivado) no se inventa.
 
     Por qué no escanear el árbol: `/srv/acme` contiene subdirectorios de cliente
-    (`EVG/terraform`, `NORTHWIND/docs`, repos) que **no** son workspaces. Adoptarlos
+    (`CLIENT_9/terraform`, `CLIENT_12/docs`, repos) que **no** son workspaces. Adoptarlos
     escribiría `AGENTS.md` dentro de repos de cliente. La autoridad es el registro.
     """
     try:

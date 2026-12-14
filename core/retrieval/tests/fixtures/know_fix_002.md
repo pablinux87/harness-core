@@ -2,14 +2,14 @@
 id: know_fix_002
 type: procedure
 status: active
-organization: ACME
-client: NORTHWIND
+organization: CLIENT_23
+client: CLIENT_13
 project: Project_A
 confidence: high
 created: 2026-09-08
 updated: 2026-09-08
 tags:
-  - magnolia
+  - CLIENT_20
   - cms
   - migración
 source: project_file

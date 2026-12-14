@@ -1,6 +1,6 @@
 # SPEC harness-init — v0.6
 
-Fecha: 2026-10-19. Base: v0.5 (aplicado a los workspaces de `D:\ACME`).
+Fecha: 2026-10-19. Base: v0.5 (aplicado a los workspaces de `D:\CLIENT_23`).
 
 Spec **agnóstico de tool**: el hijo hereda la misma base y cada agente la lee por su
 ruta nativa (Cursor `.cursor/*`, Claude Code `.claude/*`, OpenCode/Antigravity
@@ -9,7 +9,7 @@ ruta nativa (Cursor `.cursor/*`, Claude Code `.claude/*`, OpenCode/Antigravity
 ## Cambio v0.5 → v0.6: guard de artefactos tool-only
 
 v0.5 hizo agnóstico el **template**, pero el applier seguía sin **verificar** que los
-artefactos de alcance existieran en ambos agentes. Caso real (GLOBEX,
+artefactos de alcance existieran en ambos agentes. Caso real (CLIENT_18-MERLIN,
 2026-10-19): seis skills `lm-*` y tres agents vivían **solo** en
 `.local-context/.cursor/skills` / `.cursor/agents`; Claude Code no los veía y no
 estaban versionados en el padre.
@@ -20,7 +20,7 @@ estaban versionados en el padre.
 | **Agents de alcance** | `wire_project_skills.sh` cablea también `<CLAVE>/agents/` → `.cursor/agents` + `.claude/agents` cuando existe. |
 | **Check nuevo** | `verify_base.py`: `artifacts.skills.agnostic` / `artifacts.agents.agnostic`. `block` si la copia es tool-only o la única copia está en el hub; `warn` si falta paridad entre tools o convive una copia legacy. |
 | **Template del hijo** | Declara la fila de agents y la regla de agnosticismo. |
-| **Caso GLOBEX** | Skills y agents movidos a `skills-projects/GLOBEX/`; registro en `config/project-skills.tsv`; junctions en ambos agentes. |
+| **Caso CLIENT_18-MERLIN** | Skills y agents movidos a `skills-projects/CLIENT_18-MERLIN/`; registro en `config/project-skills.tsv`; junctions en ambos agentes. |
 
 > El guard es deliberadamente **estricto**: un artefacto que solo ve una tool es
 > deuda silenciosa. Cuando una tool no tiene un primitivo, la diferencia se documenta
@@ -51,7 +51,7 @@ rules y hooks solo a `~/.cursor/*`, y `verify_base.py` no miraba Claude.
 ## Cambio v0.3 → v0.4: skills de dominio + versionado verificable
 
 v0.3 dejó dos clases (*shared* y *de cliente*) pero con **un solo destino de alcance**
-cableado: `skills-projects/<CLIENTE>/`. Un **knowledge domain** (ej. `VEHEMENT`) no
+cableado: `skills-projects/<CLIENTE>/`. Un **knowledge domain** (ej. `CLIENT_8`) no
 es un cliente: sus skills quedaban fuera de todo destino —viviendo en el workspace,
 sin versión— y sin junction `.claude/skills`, o sea invisibles para Claude Code.
 Encima el bloque base del `AGENTS.md` inventaba `skills-projects\<DOMINIO>`.
@@ -134,7 +134,7 @@ que:
   settings.json   → hooks: sessionStart (digest Memory) + preToolUse (WSL)
                     (Claude no tiene dir de rules: el contrato entra por CLAUDE.md/AGENTS.md)
 
-D:\ACME\<CLIENTE>\               ← HIJO
+D:\CLIENT_23\<CLIENTE>\               ← HIJO
   AGENTS.md                            ← bloque base gestionado + local preservado
   .cursor/rules/harness.mdc            ← rule alwaysApply gestionada
   .cursor/skills  → junction a skills-projects/<CLIENTE>   (si el cliente tiene skills)
@@ -200,7 +200,7 @@ El nombre del hub es local y **no se unifica**: `.local-context`, `_cursor-hub`,
 
 ## Shell
 
-Default ACME: WSL Ubuntu. **PowerShell PROHIBIDO sin excepciones**.
+Default CLIENT_23: WSL Ubuntu. **PowerShell PROHIBIDO sin excepciones**.
 Todo por `wsl -e bash -lc`; scripts en bash o Python.
 
 ## Modelos

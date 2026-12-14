@@ -4,7 +4,10 @@
 
 # PORTABILITY INPUTS FOR 2.11
 
-> Implemented in Phase 2.11 — see `docs/bootstrap/` and `scripts/bootstrap/bootstrap.sh`.
+> Implemented in Phase 2.11 — hoy el arranque vive en `tools/bootstrap.py`
+> (`python3 tools/bootstrap.py`, ver `INSTALL.md`). Los `config/*.example` son el
+> punto de partida de la configuración local; `paths.yaml` y `site.env` se crean
+> copiándolos y no se versionan.
 
 Inputs the Packaging / Bootstrap phase consumes:
 
@@ -69,11 +72,11 @@ Inputs the Packaging / Bootstrap phase consumes:
 
 ## Windows-specific state
 
-- Drive letter `D:\` layout (`AGENT`, `KNOWLEDGE`, `BACKUPS`, `ACME`)
+- Drive letter `D:\` layout (`AGENT`, `KNOWLEDGE`, `BACKUPS`, `CLIENT_23`)
 - NTFS permissions / Defender exclusions (operational)
 
 ## Explicit non-goals for bootstrap input
 
-- Full copy of `D:\ACME` project trees
+- Full copy of `D:\CLIENT_23` project trees
 - Cloud backup credentials
 - Multi-agent / model router state

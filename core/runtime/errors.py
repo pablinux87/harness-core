@@ -15,6 +15,7 @@ class RuntimeErrorCode(str, Enum):
     NOT_FOUND = "not_found"
     POLICY_BLOCKED = "policy_blocked"
     INTERNAL_ERROR = "internal_error"
+    RETRIEVAL_UNAVAILABLE = "retrieval_unavailable"
 
 
 @dataclass

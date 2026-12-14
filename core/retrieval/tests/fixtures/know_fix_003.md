@@ -2,8 +2,8 @@
 id: know_fix_003
 type: reference
 status: active
-organization: ACME
-client: NORTHWIND
+organization: CLIENT_23
+client: CLIENT_13
 confidence: high
 created: 2026-09-08
 updated: 2026-09-08
@@ -16,10 +16,10 @@ index:
   semantic: true
 ---
 
-# Projects for NORTHWIND
+# Projects for CLIENT_13
 
 ## Inventory
 - **Project_A** — repositories: repo-frontend, repo-infra
 - **Project_B** — repositories: repo-api, repo-cms
 
-Organization is ACME (company), not a project.
+Organization is CLIENT_23 (company), not a project.

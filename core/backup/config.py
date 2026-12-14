@@ -11,7 +11,7 @@ import yaml
 from core.backup import SCHEMA_VERSION
 
 _SCRIPTS = Path(__file__).resolve().parents[1]
-import sys
+
 
 from core.harness_paths import require_agent_root  # noqa: E402
 

@@ -199,7 +199,7 @@ def _all_tool_specs() -> list[dict[str, Any]]:
             "name": "harness_context_hints",
             "description": (
                 "Read/set/clear ephemeral session context hints (e.g. the user clarified that "
-                "'Guardian' means the PLATAFORMA one). Hints bias later resolve/discover/search "
+                "'Guardian' means the CLIENT_28 one). Hints bias later resolve/discover/search "
                 "and are echoed in results; explicit filters always win. "
                 "Session-scoped and volatile: NOT Memory, NOT Knowledge, never durable. "
                 "Use harness_memory_propose for something worth remembering."

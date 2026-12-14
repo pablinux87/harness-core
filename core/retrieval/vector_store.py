@@ -2,7 +2,7 @@
 """Vector store abstraction — LanceDB production backend."""
 
 from __future__ import annotations
-import os
+
 
 import shutil
 from abc import ABC, abstractmethod
@@ -111,7 +111,13 @@ class LanceDBVectorStore(VectorStore):
         try:
             table.delete(f"note_id = '{_sql_escape(note_id)}'")
         except Exception:
-            pass
+            # Si el delete fallaba se seguía con table.add() y quedaban chunks duplicados
+            # sin señal. Reintento con la conexión nueva; si vuelve a fallar, propaga.
+            self._reconnect()
+            table = self._open_table()
+            if table is None:
+                raise
+            table.delete(f"note_id = '{_sql_escape(note_id)}'")
         table.add(rows)
 
     def delete_note(self, note_id: str) -> None:
@@ -121,13 +127,13 @@ class LanceDBVectorStore(VectorStore):
                 return
             table.delete(f"note_id = '{_sql_escape(note_id)}'")
         except Exception:
-            try:
-                self._reconnect()
-                table = self._open_table()
-                if table is not None:
-                    table.delete(f"note_id = '{_sql_escape(note_id)}'")
-            except Exception:
-                pass
+            # Mismo criterio que upsert_chunks: reintentar con la conexión nueva y, si
+            # vuelve a fallar, propagar (antes se tragaba y quedaban chunks huérfanos).
+            self._reconnect()
+            table = self._open_table()
+            if table is None:
+                raise
+            table.delete(f"note_id = '{_sql_escape(note_id)}'")
 
     def _search_once(
         self,
@@ -191,7 +197,7 @@ def _build_where(filters: dict[str, Any] | None) -> str | None:
 
     Los filtros explícitos del llamador son duros (RETRIEVAL.md): igualdad
     estricta también para `client`/`organization`, igual que el FTS. Una nota
-    de plataforma se conserva por la vía de afinidad (`boost`), no por acá.
+    de CLIENT_28 se conserva por la vía de afinidad (`boost`), no por acá.
     """
     if not filters:
         return None

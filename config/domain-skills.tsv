@@ -1,0 +1,6 @@
+# domain-skills — mapa dominio → workspace (ejemplo)
+# Cada línea: <DOMINIO><TAB><workspace>
+#   - DOMINIO   = carpeta en skills-domains/<DOMINIO>/
+#   - workspace = ruta del mini-harness de ese dominio
+ACME	/srv/acme
+NORTHWIND	/srv/northwind

@@ -42,7 +42,7 @@ def test_defaults_and_survey() -> None:
     store = _store(tmp)
     old = store.store(
         typ="semantic", scope="PROJECT", status="confirmed", confidence="high",
-        source="user_explicit", project="plataforma",
+        source="user_explicit", project="CLIENT_28",
         body="preferencia vieja de proyecto", created="2020-01-01",
     )
     new = store.store(

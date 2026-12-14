@@ -2,7 +2,7 @@
 """Headless capture — plan B (standalone; NOT wired to any hook).
 
 Reads a Cursor agent transcript (JSONL), sends the turn text to a small LLM
-(opencode / LiteLLM ACME) to decide 0–3 durable items, and writes them to
+(opencode / LiteLLM CLIENT_23) to decide 0–3 durable items, and writes them to
 the harness runtime invisibly (no `followup_message`, no alert, no second agent
 pass). This is the fallback for when in-band capture is suspected of missing
 items; it is run EXPLICITLY, not registered in `~/.cursor/hooks.json`.

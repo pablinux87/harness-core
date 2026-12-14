@@ -243,9 +243,11 @@ def test_git_hook_wrapper(tmp: Path) -> None:
             (repo / "core").mkdir()
             (repo / "core" / "harness_paths.py").write_text("", encoding="utf-8")
         if harness and guard:
-            g = repo / "core" / "git" / "hooks" / "guard-contract.sh"
-            g.parent.mkdir(parents=True, exist_ok=True)
-            g.write_text(f'#!/usr/bin/env bash\ntouch "{marker}"\nexit 0\n', encoding="utf-8")
+            # El wrapper tiene dos guards (contrato + secretos): los dos falsos.
+            for gname in ("guard-contract.sh", "guard-secrets.sh"):
+                g = repo / "core" / "git" / "hooks" / gname
+                g.parent.mkdir(parents=True, exist_ok=True)
+                g.write_text(f'#!/usr/bin/env bash\ntouch "{marker}"\nexit 0\n', encoding="utf-8")
         return repo
 
     def run(repo: Path, agent_root: str | None = None) -> subprocess.CompletedProcess:

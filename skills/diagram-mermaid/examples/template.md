@@ -29,7 +29,7 @@ flowchart LR
             subgraph SN_C2["subnet at-connector · 10.x.132.16/28"]
                 conn_b["at-api-connector"]
             end
-            subgraph SN_M["subnet-ACME · 10.x.129.0/24"]
+            subgraph SN_M["subnet-CLIENT_23 · 10.x.129.0/24"]
                 jump["jumpserver<br/>bastion · IP pública"]
             end
             nat["Cloud NAT (egress)"]

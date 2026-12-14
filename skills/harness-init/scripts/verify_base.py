@@ -275,7 +275,7 @@ def is_harness_managed(workspace: Path) -> bool:
     """¿Este workspace adoptó `harness-init`?
 
     Importa porque las reglas de abajo **no aplican** a un repo que nunca fue
-    adoptado. `acme_task`, por ejemplo, tiene su propio ecosistema de agentes desde
+    adoptado. `CLIENT_9-CLIENT_21`, por ejemplo, tiene su propio ecosistema de agentes desde
     2026-05 (antes de que este harness existiera): 14 skills propias del producto,
     mantenidas por el equipo, duplicadas por tool a propósito. Marcarlo como
     "tool-only, mové al padre" era un falso positivo: el SoT de esas skills **es ese
@@ -430,6 +430,23 @@ def _artifact_entries(path: Path, kind: str) -> list[Path]:
         return []
 
 
+def _winuser() -> str:
+    """Usuario de Windows: `WINUSER` o el perfil que tenga .cursor/.claude. Nunca un nombre fijo."""
+    env = os.environ.get("WINUSER")
+    if env:
+        return env
+    base = Path("/mnt/c/Users")
+    try:
+        dirs = [d for d in sorted(base.iterdir())
+                if d.name not in ("Public", "Default", "Default User", "All Users", "desktop.ini")]
+        for d in dirs:
+            if (d / ".cursor").is_dir() or (d / ".claude").is_dir() or (d / ".claude.json").is_file():
+                return d.name
+        return dirs[0].name if dirs else ""
+    except OSError:
+        return ""
+
+
 def _resolves_to_parent(path: Path) -> bool:
     """True si el path (junction/symlink) resuelve al pool de artefactos del padre."""
     roots = (
@@ -439,15 +456,15 @@ def _resolves_to_parent(path: Path) -> bool:
     )
     # Las junctions nativas de Windows apuntan al espejo local (no al hub UNC):
     # /mnt/c/Users/<user>/harness-share/{skills,skills-projects,skills-domains}.
-    _share = os.environ.get("AGENT_WIN_SHARE") or (
-        f"/mnt/c/Users/{os.environ.get('WINUSER', 'operator')}/harness-share"
-    )
-    _share_root = Path(_share)
-    roots = roots + (
-        _share_root / "skills",
-        _share_root / "skills-projects",
-        _share_root / "skills-domains",
-    )
+    _wu = _winuser()
+    _share = os.environ.get("AGENT_WIN_SHARE") or (f"/mnt/c/Users/{_wu}/harness-share" if _wu else "")
+    if _share:
+        _share_root = Path(_share)
+        roots = roots + (
+            _share_root / "skills",
+            _share_root / "skills-projects",
+            _share_root / "skills-domains",
+        )
     try:
         real = Path(os.path.realpath(path))
     except OSError:

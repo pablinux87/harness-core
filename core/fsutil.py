@@ -23,8 +23,13 @@ de jobs. Dos máquinas sobre el mismo share de red no están cubiertas.
 from __future__ import annotations
 
 import contextlib
-import fcntl
 import os
+
+try:  # POSIX
+    import fcntl
+except ImportError:  # Windows: no hay fcntl; el lock va por msvcrt
+    fcntl = None  # type: ignore[assignment]
+    import msvcrt
 import tempfile
 from pathlib import Path
 from typing import Iterator
@@ -92,7 +97,11 @@ def file_lock(target: str | Path, *, timeout: float = 30.0) -> Iterator[None]:
         yield
     finally:
         with contextlib.suppress(OSError):
-            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            if fcntl is not None:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            else:
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
         fh.close()
 
 
@@ -102,9 +111,13 @@ def _acquire(fh, timeout: float) -> None:
     deadline = time.monotonic() + timeout
     while True:
         try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if fcntl is not None:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            else:
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
             return
-        except BlockingIOError:
+        except (BlockingIOError, PermissionError, OSError):
             if time.monotonic() >= deadline:
                 raise TimeoutError(
                     f"no se pudo tomar el lock en {timeout}s (otra sesión lo retiene)"

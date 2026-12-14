@@ -91,8 +91,8 @@ def main() -> int:
         source.parent.mkdir(parents=True)
         source.write_text(SYNTHETIC, encoding="utf-8")
         ident = ConfigurationIdentity(
-            organization="ACME",
-            client="VIRTUCON",
+            organization="CLIENT_23",
+            client="CLIENT_14",
             project="synthetic-pilot",
             repository="synth-repo",
             environment="staging",
@@ -110,7 +110,7 @@ def main() -> int:
         ref_id = imported["secret_reference_id"]
         art_id = imported["artifact_id"]
         check("import ok", imported.get("status") == "ok")
-        check("logical identity set", "VIRTUCON" in imported["reference"]["configuration_identity"])
+        check("logical identity set", "CLIENT_14" in imported["reference"]["configuration_identity"])
         check("variables metadata", "DB_PASSWORD" in imported["reference"]["variables"])
         check("artifact exists", paths.artifacts_dir.joinpath(f"{art_id}.age").is_file())
 
@@ -127,7 +127,7 @@ def main() -> int:
         t1 = time.perf_counter()
         # unauthorized retrieve
         try:
-            vault.retrieve(ref_id=ref_id, mode="consume", filters={"client": "VIRTUCON", "environment": "staging"})
+            vault.retrieve(ref_id=ref_id, mode="consume", filters={"client": "CLIENT_14", "environment": "staging"})
             check("unauthorized retrieve blocked", False)
         except VaultError:
             check("unauthorized retrieve blocked", True)
@@ -145,7 +145,7 @@ def main() -> int:
             ref_id=ref_id,
             variable="DB_PASSWORD",
             mode="consume",
-            filters={"client": "VIRTUCON", "environment": "staging"},
+            filters={"client": "CLIENT_14", "environment": "staging"},
             authorization_id=grant.approval_id,
         )
         retrieve_ms = (time.perf_counter() - t2) * 1000
@@ -161,7 +161,7 @@ def main() -> int:
         full = vault.retrieve(
             ref_id=ref_id,
             mode="consume",
-            filters={"client": "VIRTUCON"},
+            filters={"client": "CLIENT_14"},
             authorization_id=grant2.approval_id,
         )
         check("full config recoverable", "DB_HOST=db.internal" in (full.get("value") or ""))
@@ -171,13 +171,13 @@ def main() -> int:
         grant3 = approvals.grant_explicit(
             action_type="secret_value_expose",
             target=f"vault://{imported['reference']['configuration_identity']}#DB_PASSWORD",
-            user_instruction="show me DB_PASSWORD for VIRTUCON staging",
+            user_instruction="show me DB_PASSWORD for CLIENT_14 staging",
         )
         exposed = vault.retrieve(
             ref_id=ref_id,
             variable="DB_PASSWORD",
             mode="expose",
-            filters={"client": "VIRTUCON", "environment": "staging"},
+            filters={"client": "CLIENT_14", "environment": "staging"},
             authorization_id=grant3.approval_id,
             user_explicit_exposure=True,
         )
@@ -219,7 +219,7 @@ def main() -> int:
         art.write_bytes(good)  # restore
 
         # --- metadata search ---
-        search = vault.search_references(query="database", filters={"client": "VIRTUCON"})
+        search = vault.search_references(query="database", filters={"client": "CLIENT_14"})
         check("metadata search hits", search.get("count", 0) >= 1)
         blob = json.dumps(search)
         check("search payload no secret value", "synthetic-db-password-123" not in blob)
@@ -239,7 +239,7 @@ def main() -> int:
         note = know / "know_synth_vault_ref.md"
         note.write_text(
             "---\nid: know_synth_vault_ref\ntype: concept\nstatus: active\nscope: WORK\n"
-            "organization: ACME\nclient: VIRTUCON\n---\n\n"
+            "organization: CLIENT_23\nclient: CLIENT_14\n---\n\n"
             "# Staging DB config variables\n\n"
             "Variables: DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD (secret).\n"
             f"Vault reference: `{ref_id}` identity `{imported['reference']['configuration_identity']}`.\n",
@@ -257,7 +257,7 @@ def main() -> int:
         mem_file = mem / "note.md"
         mem_file.write_text(
             f"---\nid: mem1\ntype: secret_reference\nstatus: confirmed\n---\n\n"
-            f"Exists credential for VIRTUCON staging. ref={ref_id}\n",
+            f"Exists credential for CLIENT_14 staging. ref={ref_id}\n",
             encoding="utf-8",
         )
         check("memory note no secret value", "synthetic-db-password-123" not in mem_file.read_text(encoding="utf-8"))

@@ -41,7 +41,7 @@ bash ~/harness-devops/core/backup/recover.sh \
 | `data/model_cache` | Regenerable download |
 | `logs/` | Not required for reconstruction |
 | Private age `identity.txt` | Canonical under `vault/` (ADR-0001); excluded from the archive |
-| `D:\ACME` | Out of scope (project trees) |
+| `D:\CLIENT_23` | Out of scope (project trees) |
 
 ## Vault identity
 

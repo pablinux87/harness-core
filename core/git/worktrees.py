@@ -6,7 +6,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from .discover import current_branch, discover_root, head_sha
+from .discover import discover_root, head_sha
 from .model import WorktreeInfo
 from .runner import GitError, run_git
 

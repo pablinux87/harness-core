@@ -23,7 +23,7 @@ MCP server and documents the wiring.
 
 > **Skills: verificado 2026-12-03** con `opencode debug skill`: lista las **29** skills
 > shared del harness resueltas a `/home/<user>/.claude/skills/<n>/SKILL.md`, y en
-> `D:\ACME\NORTHWIND` suma las **3 de proyecto** desde `.claude/skills` (33 en
+> `D:\CLIENT_23\CLIENT_12` suma las **3 de proyecto** desde `.claude/skills` (33 en
 > total, incluida la built-in). No hace falta copiarlas ni generar un formato propio:
 > la junction alcanza. Es también por esto que el contrato de frontmatter importa —
 > `name` == directorio es requisito del descubrimiento de OpenCode.
@@ -71,7 +71,7 @@ hangs on pipes):
 If OpenCode is ever run from **Windows**, the command becomes
 `["wsl.exe","-e","bash","--noprofile","--norc","~/harness-devops/adapters/mcp/run.sh"]`.
 
-> Provider `litellm-ACME` (baseURL + `{env:LITELLM_VIRTUAL_KEY}`) lives in the
+> Provider `litellm-CLIENT_23` (baseURL + `{env:LITELLM_VIRTUAL_KEY}`) lives in the
 > same `opencode.jsonc` (user-level), not here.
 
 > OpenCode **V2** uses `mcp.servers` (objects with `disabled` instead of `enabled`).
@@ -87,15 +87,15 @@ If OpenCode is ever run from **Windows**, the command becomes
 A custom provider (`npm: @ai-sdk/openai-compatible`) is **ignored unless it also
 declares a `models` map** with explicit upstream model IDs — provider-level
 `npm`/`options` are not applied without it (OpenCode issue #33888). For the
-harness's LiteLLM ACME instance the working shape (OpenCode 1.18.x,
+harness's LiteLLM CLIENT_23 instance the working shape (OpenCode 1.18.x,
 `provider` singular) is:
 
 ```jsonc
 "provider": {
-  "litellm-ACME": {
+  "litellm-CLIENT_23": {
     "npm": "@ai-sdk/openai-compatible",
-    "name": "LiteLLM ACME",
-    "options": { "baseURL": "https://litellm.ACME.com/v1",
+    "name": "LiteLLM CLIENT_23",
+    "options": { "baseURL": "https://litellm.CLIENT_26.com/v1",
                  "apiKey": "{env:LITELLM_VIRTUAL_KEY}" },
     "models": { "gpt-4.1": { "name": "GPT-4.1" } }   // IDs = upstream model_name
   }
@@ -125,7 +125,7 @@ defaults `bash` to allow). Always declare one. The harness profile:
 
 ## References (enterprise kit)
 
-The ACME enterprise kit **`plat-workspace-bundle`** (Bitbucket `onemultiplica`) is
+The CLIENT_23 enterprise kit **`plat-workspace-bundle`** (Bitbucket `CLIENT_34`) is
 the org standard for OpenCode delegation. It is **GEPP-scoped** (`SHIELD_GEPP_API_KEY`,
 `litellm.servicesgepp.com`) and installs via symlinks — **do not run its `install.sh`**
 against this harness (it would clobber `~/.claude/skills` and `~/.config/opencode/`).
@@ -133,5 +133,5 @@ Useful pieces to adapt rather than copy verbatim: `profiles/opencode.base.json`
 (permissions — shape adopted above), `skills/opencode-models-sync` (LiteLLM↔OpenCode
 model sync), `skills/opencode-doctor` (the 4 common failure causes), `skills/opencode-onboard`.
 
-`plat-cli-tools` (Bitbucket `onemultiplica`, branch `develop`) is the upstream SoT for
+`plat-cli-tools` (Bitbucket `CLIENT_34`, branch `develop`) is the upstream SoT for
 the `litellm`/`netbird` skills (`plugins/plat-cli/skills/`); keep those in sync from there.

@@ -28,7 +28,7 @@ Act. Do not ask permission for low-risk local work.
 | Run tests, linters, local scripts | Expose or decrypt secret **values** |
 | Call Harness MCP tools freely | Send email / publish / financial actions |
 | Persist Memory as `proposed`/`inferred` | Promote Memory to `confirmed` without user OK |
-| Update Knowledge notes when the user is documenting something | Auto-index or bulk-ingest `ACME` / whole disk |
+| Update Knowledge notes when the user is documenting something | Auto-index or bulk-ingest `CLIENT_23` / whole disk |
 | Install local project deps | Change credentials / IAM / vault identity |
 
 Hard rule: **no production apply, no protected merge/push, no secret plaintext in
@@ -82,7 +82,7 @@ conflicto y la fuente; no inventar una tercera versión.
 - Harness root: `AGENT_ROOT` (often `~/harness-devops` / `~/harness-devops`). Este
   harness **es de trabajo**: no hay territorio personal separado (`RULES.md` §4).
 - Knowledge SoT: `AGENT_KNOWLEDGE_ROOT` (often `~/harness-devops\knowledge`).
-- Client tree: `AGENT_WORK_ROOT` (often `D:\ACME`) — una **ubicación**, no un tier
+- Client tree: `AGENT_WORK_ROOT` (often `D:\CLIENT_23`) — una **ubicación**, no un tier
   de confianza. Se usa cuando el usuario lo pide.
 - Execution: **POSIX only** — bash/Python, nunca PowerShell ni `cmd`. La forma de
   invocar esa shell depende de dónde corre el agente: ver *Superficie de ejecución*.
@@ -122,6 +122,7 @@ trailers, footers or `Co-authored-by`. This includes
   demás archivos del lote (no están en ningún reflog). Detalle en `RULES.md` §12.
 - Before `push`: `git log -1 --format='%B'` and confirm **no** agent trailer is present.
 
+<!-- ide-rule: {"name": "harness-use-retrieval", "alwaysApply": true, "description": "Si la pregunta involucra dominio/cliente/proyecto/repo, buscar en el Harness antes de afirmar."} -->
 ## Domain questions → Harness MCP (no favorite clients)
 
 Before asserting facts about any client, project, service, or repo that might live in Knowledge:
@@ -133,6 +134,7 @@ Before asserting facts about any client, project, service, or repo that might li
 
 Do **not** dump the vault into context. Prefer ranked retrieval + short reasoning.
 Do **not** bias toward any particular client/project named in old docs or chats.
+<!-- /ide-rule -->
 
 ## Identity is soft evidence, not a form to fill
 
@@ -152,8 +154,12 @@ not for throwaways, not `.ps1`. `cmd` tampoco. La invocación depende de la supe
 
 When writing automation for harness/tasks:
 
-1. **Bash** — glue, thin wrappers, env, one-shot ops, calling existing CLIs.
-2. **Python** — logic, parsing, tests, anything beyond a short shell pipeline.
+1. **Python (default)** — todo lo que tenga lógica: parsing, archivos, JSON/YAML,
+   tests, automatización. Sólo stdlib, sin dependencias nuevas: el mismo archivo corre
+   en WSL, Linux y Windows nativo (un `.py` en vez de `.sh` + `.ps1` + `.py`).
+2. **Bash** — sólo *shim* de arranque (≤10 líneas: env + `exec python3 …`) cuando un
+   cliente exige un `.sh`, y comandos ad-hoc de una línea. Si tiene `if`/`for`/parsing,
+   es Python.
 3. **Never PowerShell.** No exceptions: not for reads, not for checks, not for temporaries. If a command's syntax is delicate (heredoc, `$()`, nested quotes), write a `.sh` temp script and run it — do not fight escaping through the Windows shell.
 4. Avoid Node/other stacks for harness scripting unless the project already uses them.
 5. Temp scripts the agent creates and deletes are bash or Python too — never `.ps1`. Keep them out of the repo working tree and delete them in the same step.
@@ -187,11 +193,11 @@ tool: es un archivo, una junction por ruta nativa.
 
 Ubicaciones canónicas (una sola copia, sin duplicar en los clones):
 
-- `skills/` — shared, para todas las tools (23).
+- `skills/` — shared, para todas las tools (29).
 - `skills-projects/<CLIENTE>/` — sólo ese workspace (10).
 - `skills-domains/<DOMINIO>/` — dominio de knowledge, no cliente (6).
 
-Verificado en vivo: en `D:\ACME\NORTHWIND`, OpenCode carga las 29 shared **más las
+Verificado en vivo: en `D:\CLIENT_23\CLIENT_12`, OpenCode carga las 29 shared **más las
 3 de proyecto** vía `.claude/skills` (33 en total, incluida la built-in). Si una tool no
 cargara skills, abrí el `SKILL.md` a mano; pero hoy no es el caso de ninguna.
 
@@ -203,8 +209,6 @@ cargara skills, abrí el `SKILL.md` a mano; pero hoy no es el caso de ninguna.
 > **Tres junctions por primitivo, cuatro tools cubiertas**: `.cursor` (Cursor),
 > `.claude` (Claude Code **y** OpenCode), `.agents` (Antigravity). Agregar una tool es
 > agregar una junction; nunca duplicar el contenido.
-
-## Memory & Knowledge (store with judgment — no “guardalo” ritual)
 
 ## Memory & Knowledge (store with judgment — no “guardalo” ritual)
 
@@ -226,8 +230,8 @@ Heuristic:
 `organization` / `client` / `project` are **validated** against
 `config/project-registry.yaml` when writing Knowledge. Use the real hierarchy:
 
-- `organization`: e.g. `ACME` — **nunca** un cliente.
-- `client`: slug exacto del nivel-1 de `D:\ACME` (ej. `NORTHWIND`), o `_org`/`SHARED` para nivel organización.
+- `organization`: e.g. `CLIENT_23` — **nunca** un cliente.
+- `client`: slug exacto del nivel-1 de `D:\CLIENT_23` (ej. `CLIENT_12`), o `_org`/`SHARED` para nivel organización.
 - `project`: slug exacto del nivel-2 (ej. `sognidoro.it`), bajo su cliente.
 
 Si dudás, **omití el campo**: la nota cae en `99-Inbox` (staging). **Nunca inventes identidad.**

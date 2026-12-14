@@ -63,7 +63,7 @@ Mapas: `config/project-skills.tsv` (cliente) + `config/domain-skills.tsv` (domin
 Un skill de alcance **no** va al pool global (se dispararía en otros workspaces) ni se
 copia al clone: se versiona en el padre y se activa por junction.
 
-> Un **knowledge domain** (ej. VEHEMENT) no es un cliente: sus skills van a
+> Un **knowledge domain** (ej. CLIENT_8) no es un cliente: sus skills van a
 > `skills-domains/<DOMINIO>/`, no a `skills-projects/`.
 
 Tres junctions porque cada tool lee su ruta nativa, y una de ellas es un **bus compartido**:
@@ -75,7 +75,7 @@ Tres junctions porque cada tool lee su ruta nativa, y una de ellas es un **bus c
 - **Antigravity** → `.agents/skills` (cableada desde 2026-12-04).
 
 O sea: **tres junctions cubren tres tools, y la de Claude suma OpenCode**. Verificado
-2026-12-03 con `opencode debug skill` en NORTHWIND (29 shared + 3 de proyecto).
+2026-12-03 con `opencode debug skill` en CLIENT_12 (29 shared + 3 de proyecto).
 
 ## Uso
 

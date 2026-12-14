@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from .registry import load_registry
 from .validate import parse_frontmatter
@@ -27,49 +27,49 @@ from .validate import parse_frontmatter
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(os.path.dirname(_HERE))
 KB = os.path.join(_REPO, "knowledge")
-WORK_ORG = "01-Work/ACME"
+WORK_ORG = "01-Work/CLIENT_23"
 
 # --- reglas de ruta: (prefijo viejo, prefijo nuevo) -----------------------
 # El orden importa: el primero que matchea gana.
 DIR_RULES = [
-    # NORTHWIND: tres grafías → una. Lo interno de plataforma se va a _org.
-    (f"{WORK_ORG}/GB-FOODS/plataforma",           f"{WORK_ORG}/_org/plataforma"),
-    (f"{WORK_ORG}/NORTHWIND/NORTHWIND",              f"{WORK_ORG}/NORTHWIND/SHARED"),
-    (f"{WORK_ORG}/NORTHWIND",                      f"{WORK_ORG}/NORTHWIND"),
-    (f"{WORK_ORG}/NORTHWIND/Sognidoro",             f"{WORK_ORG}/NORTHWIND/sognidoro.it"),
-    (f"{WORK_ORG}/NORTHWIND/Tigullio Star",         f"{WORK_ORG}/NORTHWIND/tigullio-star.it"),
+    # CLIENT_12: tres grafías → una. Lo interno de CLIENT_28 se va a _org.
+    (f"{WORK_ORG}/CLIENT_40/CLIENT_28",           f"{WORK_ORG}/_org/CLIENT_28"),
+    (f"{WORK_ORG}/CLIENT_13/CLIENT_12",              f"{WORK_ORG}/CLIENT_12/SHARED"),
+    (f"{WORK_ORG}/CLIENT_13",                      f"{WORK_ORG}/CLIENT_12"),
+    (f"{WORK_ORG}/CLIENT_12/Sognidoro",             f"{WORK_ORG}/CLIENT_12/sognidoro.it"),
+    (f"{WORK_ORG}/CLIENT_12/Tigullio Star",         f"{WORK_ORG}/CLIENT_12/tigullio-star.it"),
     # áreas internas de la organización
-    (f"{WORK_ORG}/VEHEMENT/SHARED",               f"{WORK_ORG}/_org/VEHEMENT"),
-    (f"{WORK_ORG}/PLATAFORMA/SHARED",             f"{WORK_ORG}/_org/plataforma"),
-    (f"{WORK_ORG}/ACME/PLATAFORMA",         f"{WORK_ORG}/_org/plataforma"),
-    (f"{WORK_ORG}/ACME/SHARED",             f"{WORK_ORG}/_org/SHARED"),
-    (f"{WORK_ORG}/ACME/learning-path",      f"{WORK_ORG}/_org/learning-path"),
-    # las notas de ACME/ai-platform son de EVG WEYLAND (repository: acme_task)
-    (f"{WORK_ORG}/ACME/ai-platform",        f"{WORK_ORG}/EVG/acme_task"),
+    (f"{WORK_ORG}/CLIENT_8/SHARED",               f"{WORK_ORG}/_org/CLIENT_8"),
+    (f"{WORK_ORG}/CLIENT_28/SHARED",             f"{WORK_ORG}/_org/CLIENT_28"),
+    (f"{WORK_ORG}/CLIENT_23/CLIENT_28",         f"{WORK_ORG}/_org/CLIENT_28"),
+    (f"{WORK_ORG}/CLIENT_23/SHARED",             f"{WORK_ORG}/_org/SHARED"),
+    (f"{WORK_ORG}/CLIENT_23/learning-path",      f"{WORK_ORG}/_org/learning-path"),
+    # las notas de CLIENT_23/ai-platform son de CLIENT_9 CLIENT_21 (repository: CLIENT_9-CLIENT_21)
+    (f"{WORK_ORG}/CLIENT_23/ai-platform",        f"{WORK_ORG}/CLIENT_9/CLIENT_9-CLIENT_21"),
     # prefijos de proyecto restaurados
-    (f"{WORK_ORG}/EVG/weyland_task",                    f"{WORK_ORG}/EVG/acme_task"),
-    (f"{WORK_ORG}/EVG/NOSTROMO",         f"{WORK_ORG}/EVG/acme_task"),
-    (f"{WORK_ORG}/MASSIVE/rj-trends",          f"{WORK_ORG}/MASSIVE/rj-trends-monorepo"),
+    (f"{WORK_ORG}/CLIENT_9/CLIENT_21",                    f"{WORK_ORG}/CLIENT_9/CLIENT_9-CLIENT_21"),
+    (f"{WORK_ORG}/CLIENT_9/CLIENT_5",         f"{WORK_ORG}/CLIENT_9/CLIENT_9-CLIENT_5"),
+    (f"{WORK_ORG}/CLIENT_31-JOFRE/rj-trends",          f"{WORK_ORG}/CLIENT_31-JOFRE/rj-trends-monorepo"),
     # slugs de cliente/área alineados al nivel-1 de WORK
-    (f"{WORK_ORG}/MIXERANDPACK",                  f"{WORK_ORG}/MIXER-PACK"),
-    (f"{WORK_ORG}/Plan Seguro/PLAN-SEGURO",       f"{WORK_ORG}/PLAN-SEGURO"),
-    (f"{WORK_ORG}/Plan Seguro",                   f"{WORK_ORG}/PLAN-SEGURO"),
+    (f"{WORK_ORG}/MIXERANDPACK",                  f"{WORK_ORG}/CLIENT_22"),
+    (f"{WORK_ORG}/Plan Seguro/CLIENT_27",       f"{WORK_ORG}/CLIENT_27"),
+    (f"{WORK_ORG}/Plan Seguro",                   f"{WORK_ORG}/CLIENT_27"),
 ]
 
 # excepciones por archivo (ruta vieja exacta → ruta nueva exacta)
 FILE_RULES = {
-    f"{WORK_ORG}/NORTHWIND/NORTHWIND/northwind_note.md":
-        f"{WORK_ORG}/NORTHWIND/site.it/northwind_note.md",
+    f"{WORK_ORG}/CLIENT_13/CLIENT_12/know_CLIENT_12_saikebon_migracion_2026_10.md":
+        f"{WORK_ORG}/CLIENT_12/saikebon.it/know_CLIENT_12_saikebon_migracion_2026_10.md",
 }
 
 # ids duplicados: la copia sombra se archiva (nunca se borra)
 DUPLICATES = [
     # (ruta actual, ruta destino archivo, id nuevo)
-    (f"{WORK_ORG}/SHARED/weyland_task.md",
-     "99-Inbox/_duplicados/weyland_task.md", "weyland_task"),
-    ("99-Inbox/northwind_note.md",
-     "99-Inbox/_duplicados/northwind_note.md",
-     "northwind_note"),
+    (f"{WORK_ORG}/SHARED/know_CLIENT_9_CLIENT_21.md",
+     "99-Inbox/_duplicados/know_CLIENT_9_CLIENT_21_shadow.md", "know_CLIENT_9_CLIENT_21_shadow"),
+    ("99-Inbox/know_CLIENT_12_saikebon_migracion_2026_10.md",
+     "99-Inbox/_duplicados/know_CLIENT_12_saikebon_migracion_2026_10_inbox.md",
+     "know_CLIENT_12_saikebon_migracion_2026_10_inbox"),
     ("99-Inbox/know_pr_secrets_model.md",
      "99-Inbox/_duplicados/know_pr_secrets_model_inbox.md",
      "know_pr_secrets_model_inbox"),
@@ -98,7 +98,7 @@ def dest_rel(rel: str) -> str:
 def meta_from_path(rel: str, reg) -> Dict[str, object]:
     """organization/client/project derivados de la ruta FINAL (None = borrar el campo)."""
     parts = rel.split("/")
-    ch: Dict[str, object] = {"organization": "ACME", "client": None, "project": None}
+    ch: Dict[str, object] = {"organization": "CLIENT_23", "client": None, "project": None}
     if not rel.startswith("01-Work/"):
         ch["organization"] = None
         return ch

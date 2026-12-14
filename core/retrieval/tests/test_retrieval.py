@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 2.4 production retrieval tests — fixtures only (no real KNOWLEDGE/ACME)."""
+"""Phase 2.4 production retrieval tests — fixtures only (no real KNOWLEDGE/CLIENT_23)."""
 
 from __future__ import annotations
 
@@ -67,8 +67,8 @@ def test_no_filtra_por_columnas_que_el_corpus_no_llena() -> None:
     from core.context.model import ResolvedContext, set_field
 
     ctx = ResolvedContext()
-    set_field(ctx.organization, "ACME", status="derived", source="derived")
-    set_field(ctx.client, "NORTHWIND", status="derived", source="derived")
+    set_field(ctx.organization, "CLIENT_23", status="derived", source="derived")
+    set_field(ctx.client, "CLIENT_13", status="derived", source="derived")
     set_field(ctx.project, "Project_A", status="derived", source="derived")
     set_field(ctx.repository, "repo-infra", status="derived", source="derived")
     set_field(ctx.worktree, "wt-x", status="derived", source="derived")
@@ -78,7 +78,7 @@ def test_no_filtra_por_columnas_que_el_corpus_no_llena() -> None:
     # El aislamiento real sigue emitiéndose: el fix no afloja la identidad.
     check(
         "resolver sigue filtrando por identidad real",
-        filters.get("client") == "NORTHWIND" and filters.get("organization") == "ACME",
+        filters.get("client") == "CLIENT_13" and filters.get("organization") == "CLIENT_23",
         str(filters),
     )
     check(
@@ -100,7 +100,25 @@ def test_no_filtra_por_columnas_que_el_corpus_no_llena() -> None:
     )
 
 
+def _ml_available() -> bool:
+    """El runtime de retrieval (numpy + lancedb) es opcional en el core."""
+    try:
+        import numpy  # noqa: F401
+        import lancedb  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
+    if not _ml_available():
+        print(
+            "SKIP  requiere runtime de retrieval (numpy + lancedb): "
+            "pip install -r requirements/retrieval.txt"
+        )
+        print("\nSUMMARY pass=0 fail=0")
+        return 0
     from core.retrieval.chunking import chunk_note
     from core.retrieval.config import load_retrieval_config
     from core.retrieval.context import ContextOptimizer
@@ -130,8 +148,8 @@ def main() -> int:
         check("markdown parsing", note.note_id == "know_fix_001")
         check(
             "frontmatter hierarchy",
-            note.meta.get("organization") == "ACME"
-            and note.meta.get("client") == "NORTHWIND"
+            note.meta.get("organization") == "CLIENT_23"
+            and note.meta.get("client") == "CLIENT_13"
             and note.meta.get("project") == "Project_A",
         )
 
@@ -142,8 +160,8 @@ def main() -> int:
 id: know_pilot_meta
 type: reference
 status: active
-organization: ACME
-client: VIRTUCON
+organization: CLIENT_23
+client: CLIENT_14
 shared: true
 resource_kind: shared_service
 authority: observed
@@ -195,7 +213,7 @@ Non-secret cloud references only.
         check("chunking creates chunks", len(chunks) >= 1)
         check(
             "chunk retains hierarchy metadata",
-            chunks[0].organization == "ACME" and chunks[0].repository == "repo-infra",
+            chunks[0].organization == "CLIENT_23" and chunks[0].repository == "repo-infra",
         )
 
         emb = HashEmbeddingProvider(384)
@@ -220,7 +238,7 @@ Non-secret cloud references only.
         svc = RetrievalService(force_hash_embed=True)
         out = svc.search("Tomcat 10 Jakarta", options={"top_k": 5, "build_context": True})
         ids = [r.get("note_id") for r in out["results"]]
-        check("keyword/hybrid finds magnolia note", "know_fix_001" in ids)
+        check("keyword/hybrid finds CLIENT_20 note", "know_fix_001" in ids)
         check("context pack generated", isinstance(out.get("context_pack"), dict))
 
         out2 = svc.search(
@@ -231,13 +249,13 @@ Non-secret cloud references only.
 
         out3 = svc.search(
             "What projects exist for GB Foods?",
-            filters={"client": "NORTHWIND", "organization": "ACME"},
+            filters={"client": "CLIENT_13", "organization": "CLIENT_23"},
             options={"top_k": 10},
         )
         check(
             "organization/client filter",
             "know_fix_003" in [r.get("note_id") for r in out3["results"]]
-            and all(r.get("client") in ("NORTHWIND", None, "") or r.get("client") == "NORTHWIND" for r in out3["results"]),
+            and all(r.get("client") in ("CLIENT_13", None, "") or r.get("client") == "CLIENT_13" for r in out3["results"]),
         )
 
         out4 = svc.search(
@@ -249,13 +267,13 @@ Non-secret cloud references only.
 
         out5 = svc.search(
             "shared Azure tenant GB Foods",
-            filters={"client": "NORTHWIND"},
+            filters={"client": "CLIENT_13"},
             options={"top_k": 10},
         )
         check("shared resource query", "know_fix_004" in [r.get("note_id") for r in out5["results"]])
 
         # Afinidad: el contexto resuelto reordena, no excluye. Con el cliente
-        # resuelto, una nota SIN cliente (conocimiento de plataforma) tiene que
+        # resuelto, una nota SIN cliente (conocimiento de CLIENT_28) tiene que
         # seguir apareciendo; y una nota de OTRO cliente no puede ganarle.
         # Token propio: la consulta tiene que aislar estas dos notas y no arrastrar
         # fixtures por palabras genéricas ("migración", "control"), o el orden lo
@@ -281,17 +299,17 @@ Non-secret cloud references only.
         indexer.index_paths([plat, other], force=True)
         q_boost = "quotalimit7772"
 
-        hard = svc.search(q_boost, filters={"client": "NORTHWIND"}, options={"top_k": 10})
+        hard = svc.search(q_boost, filters={"client": "CLIENT_13"}, options={"top_k": 10})
         hard_ids = [r.get("note_id") for r in hard["results"]]
         check(
-            "filtro duro sigue excluyendo (y por eso se perdía la nota de plataforma)",
+            "filtro duro sigue excluyendo (y por eso se perdía la nota de CLIENT_28)",
             "know_boost_platform" not in hard_ids and "know_boost_other" not in hard_ids,
             str(hard_ids),
         )
 
         # top_k amplio: lo que se prueba es que la nota sin cliente siga en el
         # pool y cómo la ordena la afinidad, no que gane por volumen.
-        soft = svc.search(q_boost, boost={"client": "NORTHWIND"}, options={"top_k": 20})
+        soft = svc.search(q_boost, boost={"client": "CLIENT_13"}, options={"top_k": 20})
         soft_ids = [r.get("note_id") for r in soft["results"]]
         by_note = {r.get("note_id"): r for r in soft["results"]}
         check("boost conserva la nota sin cliente", "know_boost_platform" in soft_ids, str(soft_ids))
@@ -303,11 +321,11 @@ Non-secret cloud references only.
               json.dumps(by_note.get("know_boost_other") or {}))
         if "know_boost_platform" in soft_ids and "know_boost_other" in soft_ids:
             check(
-                "nota de plataforma supera a la de otro cliente",
+                "nota de CLIENT_28 supera a la de otro cliente",
                 by_note["know_boost_platform"]["score"] > by_note["know_boost_other"]["score"],
                 f"{by_note['know_boost_platform']['score']} vs {by_note['know_boost_other']['score']}",
             )
-        check("la respuesta declara el boost aplicado", soft.get("boost") == {"client": "NORTHWIND"})
+        check("la respuesta declara el boost aplicado", soft.get("boost") == {"client": "CLIENT_13"})
         check("sin boost el resultado no trae afinidad",
               all("affinity" not in r for r in hard["results"]))
 
@@ -315,7 +333,7 @@ Non-secret cloud references only.
         b = rrf_fuse([["a", "b", "c"], ["b", "a", "d"]], k=60)
         check("RRF deterministic", a == b)
 
-        exp = DeterministicExpander().expand("¿Cómo arreglamos lo de Magnolia?")
+        exp = DeterministicExpander().expand("¿Cómo arreglamos lo de CLIENT_20?")
         q2 = build_query_text("original forever", exp)
         check("original always participates", q2.startswith("original forever"))
         check("expansion bounded", len(exp) <= 3)
@@ -344,14 +362,14 @@ Non-secret cloud references only.
         # Incremental deletion (no full rebuild) must prune derived rows.
         stats_inc = indexer.index_paths(sorted(knowledge.rglob("*.md")), force=False)
         check("incremental delete prunes missing source", stats_inc.deleted >= 1, json.dumps(stats_inc.to_dict()))
-        out_inc = svc.search("Magnolia migration problem troubleshooting", options={"top_k": 10})
+        out_inc = svc.search("CLIENT_20 migration problem troubleshooting", options={"top_k": 10})
         check(
             "deleted note removed after incremental index",
             "know_fix_006" not in [r.get("note_id") for r in out_inc["results"]],
         )
 
         stats4 = indexer.rebuild()
-        out6 = svc.search("Magnolia migration problem troubleshooting", options={"top_k": 10})
+        out6 = svc.search("CLIENT_20 migration problem troubleshooting", options={"top_k": 10})
         check("deleted note removed after rebuild", "know_fix_006" not in [r.get("note_id") for r in out6["results"]])
         check("rebuild succeeds", stats4.indexed >= 5 and not stats4.errors)
 
@@ -364,7 +382,7 @@ Non-secret cloud references only.
         check("secret metadata searchable", "sonar" in blob.lower())
         check("no secret plaintext in results/logs payload", secret_marker not in blob)
 
-        # Espejo del KB de plataforma: mismo índice, frontmatter del equipo tal
+        # Espejo del KB de CLIENT_28: mismo índice, frontmatter del equipo tal
         # como está, y procedencia visible en el chunk.
         mirror = tmp / "mirrors" / "plat-kb"
         (mirror / "conocimiento" / "litellm").mkdir(parents=True)
@@ -428,8 +446,8 @@ Non-secret cloud references only.
 
         check("no benchmark dependency in production search", "benchmarks/" not in Path(search_mod.__file__).read_text(encoding="utf-8"))
 
-        # ACME / real knowledge not required
-        check("tests isolated from real vault", "KNOWLEDGE" not in str(knowledge) and "ACME" not in str(knowledge))
+        # CLIENT_23 / real knowledge not required
+        check("tests isolated from real vault", "KNOWLEDGE" not in str(knowledge) and "CLIENT_23" not in str(knowledge))
 
     except Exception:
         traceback.print_exc()

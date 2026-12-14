@@ -20,7 +20,7 @@ boundaries:
       # queda literal. Regresion: `python -c "import yaml;yaml.safe_load(...)"`.
       - '~/harness-devops'
       - '~/harness-devops/knowledge'
-      - 'D:\ACME'
+      - 'D:\CLIENT_23'
       - 'D:\PROJECTS'
       - 'D:\COURSES'
       - 'D:\TOOLS'

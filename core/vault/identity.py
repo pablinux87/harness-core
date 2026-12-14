@@ -10,7 +10,7 @@ from typing import Any
 from .age_crypto import extract_recipient, generate_identity
 
 _SCRIPTS = Path(__file__).resolve().parents[1]
-import sys
+
 
 from core.harness_paths import require_agent_root  # noqa: E402
 
@@ -71,7 +71,8 @@ class VaultPaths:
                 )
             recipient = extract_recipient(self.identity_path)
         # Persist public recipient under vault (never private key)
-        self.recipient_pub.write_text(recipient + "\n", encoding="utf-8")
+        from core.fsutil import atomic_write_text
+        atomic_write_text(self.recipient_pub, recipient + "\n")
         try:
             self.recipient_pub.chmod(0o644)
         except OSError:

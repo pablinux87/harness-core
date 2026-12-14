@@ -1,17 +1,16 @@
 ---
-description: Si la pregunta involucra dominio/cliente/proyecto/repo, buscar en el Harness antes de afirmar.
+description: "Si la pregunta involucra dominio/cliente/proyecto/repo, buscar en el Harness antes de afirmar."
 alwaysApply: true
 ---
+<!-- GENERADO por tools/gen-ide-rules.py desde AGENTS.md — no editar a mano. -->
+## Domain questions → Harness MCP (no favorite clients)
 
-# Retrieval antes de afirmar
+Before asserting facts about any client, project, service, or repo that might live in Knowledge:
 
-Cuando el usuario pregunte o pida trabajo sobre un cliente, proyecto, servicio, repo o dominio que pueda existir en Knowledge:
+1. `harness_retrieval_search` (no resolve-first required).
+2. If vague → `harness_context_discover`.
+3. If the user clarifies identity for this chat → `harness_context_hints` (`session_id` when available; vive en el perfil `full`; en el perfil `assist` usar `harness_context_discover`).
+4. Before **acting** on a real target → `harness_operational_scope` + `harness_action_check`.
 
-1. Ejecutar `harness_retrieval_search` (filtros opcionales; no hace falta resolve previo).
-2. Si no hay evidencia clara, decirlo (`evidence_summary`) — no rellenar con suposiciones.
-3. Si hay ambigüedad de identidad → `harness_context_discover`; preguntar lo mínimo.
-4. No asumir jerarquía completa (cliente/proyecto/repo); la evidencia parcial alcanza para informar.
-
-No inventar clientes. No volcar el vault entero al contexto.
-
-Excepción: tareas puramente locales de código ya abierto en el editor, sin afirmaciones de dominio/infra externa.
+Do **not** dump the vault into context. Prefer ranked retrieval + short reasoning.
+Do **not** bias toward any particular client/project named in old docs or chats.

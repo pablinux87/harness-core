@@ -27,7 +27,7 @@ fetch_ttl_minutes: 720
 
 sources:
   plat-cli-tools:
-    repo: "git@bitbucket.org:onemultiplica/plat-cli-tools.git"
+    repo: "git@bitbucket.org:CLIENT_34/plat-cli-tools.git"
     branch: develop
     note: >-
       Repo del equipo que **distribuye los binarios** netbird-cli / litellm-cli /
@@ -47,10 +47,10 @@ sources:
         mode: overlay
 
   plat-skills:
-    repo: "git@bitbucket.org:onemultiplica/plat-skills.git"
+    repo: "git@bitbucket.org:CLIENT_34/plat-skills.git"
     branch: develop
     note: >-
-      Skills portables del equipo de plataforma (herramientas públicas, datos de cliente
+      Skills portables del equipo de CLIENT_28 (herramientas públicas, datos de cliente
       por argumento). Se adoptan verbatim: no hay nada que adaptar.
     targets:
       - upstream: skills/net-preflight
@@ -72,7 +72,7 @@ sources:
         name: terrakube-job
 
   plat-workspace-bundle:
-    repo: "git@bitbucket.org:onemultiplica/plat-workspace-bundle.git"
+    repo: "git@bitbucket.org:CLIENT_34/plat-workspace-bundle.git"
     branch: main
     note: >-
       Kit OpenCode + LiteLLM. **La capa de conexión es GEPP** (SHIELD-GEPP,
@@ -107,7 +107,7 @@ rejected:
   plat-skills/skills/ado-pr:
     why: >-
       Review de PRs de Azure DevOps. Nuestros PRs viven en Bitbucket (skill `bitbucket`);
-      ADO se usa para pipelines de NORTHWIND, no para revisar código. Revisar si eso cambia.
+      ADO se usa para pipelines de CLIENT_12, no para revisar código. Revisar si eso cambia.
   plat-skills/skills/ado-pipeline-security:
     why: >-
       Integra Sonar/coverage a un pipeline ADO existente. Se solapa con
@@ -122,7 +122,7 @@ rejected:
   plat-workspace-bundle/skills/opencode-onboard:
     why: >-
       Flujo de instalación acoplado a GEPP (`SHIELD_GEPP_API_KEY`). Nuestro provider es
-      `litellm-ACME` y no usa ese kit.
+      `litellm-CLIENT_23` y no usa ese kit.
   plat-workspace-bundle/agents/*:
     why: >-
       `infra-iac-review`, `obs-log-triage`, `docs-writer` son agentes de **OpenCode**

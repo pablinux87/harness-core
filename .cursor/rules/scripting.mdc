@@ -1,22 +1,38 @@
 ---
-description: Scripting del harness — POSIX siempre (bash o Python). PowerShell prohibido.
+description: "Scripting del harness — POSIX siempre (bash o Python). PowerShell prohibido."
 globs: ["**/*.sh", "**/*.bash", "**/*.py"]
 alwaysApply: false
 ---
+<!-- GENERADO por tools/gen-ide-rules.py desde RULES.md — no editar a mano. -->
+**Harness scripting rule — Python first (multi-OS):**
 
-# Scripting (POSIX only)
+- **Python (default)** para todo script con lógica: parsing, archivos, JSON/YAML,
+  tests, automatización. **Sólo stdlib** (`pathlib`, `json`, `subprocess`, `shutil`,
+  `argparse`, `tempfile`): sin dependencias nuevas, corre en 3.10+.
+- **bash** sólo como *shim* de arranque (≤10 líneas: exportar env + `exec python3 …`)
+  cuando un cliente exige un ejecutable `.sh`, y para comandos ad-hoc de una línea.
+- **Nunca** la misma herramienta en `.sh` + `.ps1` + `.py`: **un `.py` corre en WSL,
+  Linux y Windows nativo**. Es un archivo en vez de tres.
+- Si un `.sh` pasa de ~10 líneas o tiene `if`/`for`/parsing → es Python.
 
-Aplica al escribir/editar scripts. Recordá: **PowerShell PROHIBIDO** en todo el flujo
-(incluso lecturas y temporales). Desde un host Windows: `wsl -e bash -lc '<cmd>'`
-(comillas simples: las dobles truncan el payload en el primer espacio interno; el hook
-`force-wsl` re-encoda, pero no dependas de eso). Si ya corrés dentro de WSL/Linux
-(OpenCode, Claude Code en WSL), **no** envuelvas: `bash -lc '<cmd>'` o directo.
+Por qué (y por qué no cuesta tokens): un solo archivo multi-SO en lugar de tres
+variantes significa menos contexto que leer y menos deriva entre plataformas; Python
+resuelve gratis lo que en bash es frágil (rutas con espacios, `\` de Windows, UTF-8,
+JSON/YAML, errores con traza). `core/setup/check-scripts.py` avisa si aparece un
+`.sh` nuevo que no esté en `tools/bash-allowlist.txt`.
 
-| Complejidad | Usar |
-|-------------|------|
-| Glue, env, wrappers, orquestar CLIs, git | **bash** |
-| Lógica, parsing, tests, datos | **Python** (`AGENT_PYTHON`) |
+**La invocación sigue la tabla de arriba**: `wsl -e bash -lc` sólo desde un host
+Windows; si ya corrés en WSL/Linux, no envuelvas. Un script Python no cambia esa
+regla — cambia en qué lenguaje se escribe lo que corre adentro.
 
-- Sintaxis delicada (heredoc, `$()`, comillas anidadas): escribir un `.sh` temporal y ejecutarlo, no escapar a través del host.
-- Temporales del agente: bash o Python, **fuera** del working tree, borrados en el mismo paso.
-- No introducir Node/Go/etc. para scripting del harness salvo que el proyecto lo exija.
+If a command's syntax is fragile (heredoc, `$()`, nested quotes), write a `.sh` or
+`.py` temp script and run it from the POSIX shell — never fight escaping through the
+Windows shell.
+
+Translate paths when needed:
+
+```
+D:\PROJECTS\X  →  /mnt/d/PROJECTS/X
+```
+
+Config: `config/execution.yaml`.

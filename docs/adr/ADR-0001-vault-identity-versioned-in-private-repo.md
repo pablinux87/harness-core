@@ -3,7 +3,7 @@
 - **Estado:** aceptado · addendum 2026-10-16 (la segunda identidad: la general del operador)
 - **Fecha:** 2026-09-29
 - **Decisores:** operador (Pablo Ratero)
-- **Repo:** `git@github.com:pablinux87/harness-devops.git` (privado)
+- **Repo:** `git@github.com:operator/harness-devops.git` (privado)
 - **Excepción explícita** a: `RULES.md` §9/§11,
   `vault/README.md`, `docs/vault/THREAT-MODEL.md`, `docs/vault/PORTABILITY-AND-RECOVERY.md`,
   `docs/backup/README.md`, `config/backup.yaml`
@@ -78,7 +78,7 @@ Si alguno se rompe, esta ADR debe revertirse o la identidad rotarse.
 | 1 | Repo **privado** | ✅ verificado (`404` sin token) |
 | 2 | **Forking deshabilitado** | ❌ **no aplicable**: `422 Allow forks setting can only be changed on org-owned private repositories` |
 | 3 | **Branch protection / ruleset** en `main` | ❌ **requiere GitHub Pro**: `403 Upgrade to GitHub Pro or make this repository public` |
-| 4 | **2FA** en la cuenta `pablinux87` | ❓ sin verificar (el campo vuelve `null`) |
+| 4 | **2FA** en la cuenta `operator` | ❓ sin verificar (el campo vuelve `null`) |
 | 5 | Ningún colaborador sin asumir que recibe el Vault en claro | ✅ sin colaboradores |
 | 6 | Respaldo de la identidad **fuera** del repo (1Password `Personal` → Document age) | ⚠ debe mantenerse **vigente**: es el único respaldo real |
 
@@ -159,9 +159,9 @@ El harness tenía **dos** identidades age, no una:
 | Identidad | Abre | Versionada antes de este addendum |
 |---|---|---|
 | `vault/identity.txt` | `vault/artifacts/*.age` (13 artefactos) | sí (decisión de arriba, 2026-09-29) |
-| `~/.config/age/key.txt` | `secrets/env/op-sa-northwind_note.env.age` | **no** |
+| `~/.config/age/key.txt` | `secrets/env/op-sa-CLIENT_12.env.age` | **no** |
 
-El bundle `secrets/env/op-sa-northwind_note.env.age` (token de la Service Account 1Password)
+El bundle `secrets/env/op-sa-CLIENT_12.env.age` (token de la Service Account 1Password)
 **estaba versionado** mientras la llave que lo abre vivía sólo en el filesystem del
 operador: el repo guardaba el candado y no la llave. Una reconstrucción desde el repo
 clonado traía ese archivo y **no podía abrirlo**, y `config/backup.yaml` tampoco lo
@@ -192,8 +192,8 @@ consecuencia de abajo.
 ### Consecuencia aceptada (declarada al operador antes de decidir)
 
 Esta llave **no es del harness**: es la llave general del operador, la que también abre
-material de cliente cifrado con ella (workspaces NORTHWIND, FIATC, GLOBEX,
-Kobho Labs, entre otros). Versionarla en este repo privado significa que **quien pueda
+material de cliente cifrado con ella (workspaces CLIENT_12, CLIENT_11, CLIENT_18-MERLIN,
+CLIENT_41, entre otros). Versionarla en este repo privado significa que **quien pueda
 leer el repo puede abrir también ese material de cliente**, no sólo el bundle del
 harness. El alcance de la exposición de esta ADR deja de ser «el Vault del harness» y
 pasa a ser «todo lo que esa identidad haya cifrado».
@@ -206,7 +206,7 @@ pasa a ser «todo lo que esa identidad haya cifrado».
 | 8 | `secrets/identity.txt` byte-idéntica a la de runtime | ✅ gate: `core/vault/tests/test_identity_recovery.py` (drift = batería roja) |
 | 9 | Ninguna de las dos entra en un archive plano | ✅ `config/backup.yaml` excluye `**/identity.txt` |
 
-Nota de plataforma: sobre `/mnt/d` (drvfs/NTFS) `chmod 600` **no persiste** — la copia
+Nota de CLIENT_28: sobre `/mnt/d` (drvfs/NTFS) `chmod 600` **no persiste** — la copia
 del repo queda en 777 y el permiso real lo da la ACL de Windows. El original en el
 filesystem Linux sí queda 600. No es corregible desde el repo; se documenta para que
 nadie crea que el modo está puesto.

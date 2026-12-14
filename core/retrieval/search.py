@@ -17,7 +17,7 @@ from .hybrid import (
     build_query_text,
     rrf_fuse,
 )
-from .indexer import KnowledgeIndexer
+
 from .keyword_store import SQLiteFTSStore
 from .vector_store import LanceDBVectorStore
 
@@ -246,7 +246,7 @@ def _affinity(
 
     origin = "match" if matched else "other"
     if boost.get("client") and not str(item.get("client") or "").strip():
-        # Nota sin cliente = conocimiento de plataforma: aplica a cualquier
+        # Nota sin cliente = conocimiento de CLIENT_28: aplica a cualquier
         # cliente. Es exactamente la que el filtro duro hacía desaparecer.
         origin = "global"
         if not matched:

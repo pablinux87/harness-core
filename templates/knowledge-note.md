@@ -3,10 +3,10 @@ id: know_<slug_descriptivo>
 type: reference                 # concept | reference | procedure | decision | project | gotcha | incident | ...
 status: active                  # active | draft | deprecated | superseded
 # Identidad (OPCIONAL — completar solo lo que se sepa; no inventar jerarquía)
-organization: <ORG>             # ej. ACME
-client: <CLIENT>                # ej. NORTHWIND
-project: <PROJECT>              # ej. site
-repository: <REPO>              # ej. site.it
+organization: <ORG>             # ej. CLIENT_23
+client: <CLIENT>                # ej. CLIENT_12
+project: <PROJECT>              # ej. saikebon
+repository: <REPO>              # ej. saikebon.it
 shared: false                   # true si es transversal al cliente/organización
 authority: observed             # authoritative | inferred | generated | observed
 confidence: medium              # low | medium | high

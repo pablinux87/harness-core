@@ -25,16 +25,16 @@ blocks:
   organizations:
     role: "autoridad: lista ABIERTA de organizaciones (se registra, no se enumera)"
     fields:
-      - id          # slug canónico, ej. ACME
-      - aliases     # grafías aceptadas y normalizadas al id, ej. [ACME, onemultiplica]
+      - id          # slug canónico, ej. CLIENT_23
+      - aliases     # grafías aceptadas y normalizadas al id, ej. [CLIENT_23, CLIENT_34]
       - note        # opcional
     rule: "falta de `id` en una organización registrada → ERROR"
 
   org_scoped_areas:
     role: "áreas internas de la organización que NO son clientes comerciales"
     fields:
-      - id          # ej. VEHEMENT, PLATAFORMA, INTEGRA-PLATFORM
-      - bucket      # path bajo el segmento reservado _org/, ej. _org/VEHEMENT
+      - id          # ej. CLIENT_8, CLIENT_28, CLIENT_16
+      - bucket      # path bajo el segmento reservado _org/, ej. _org/CLIENT_8
       - aliases
       - note
     rule: "un área org-scoped nunca recibe `client:` en frontmatter"
@@ -43,7 +43,7 @@ blocks:
     role: "autoridad: clientes comerciales; el id debe ser el slug exacto del nivel-1 de WORK"
     fields:
       - id
-      - aliases     # grafías aceptadas, ej. [NORTHWIND, GB-FOODS]
+      - aliases     # grafías aceptadas, ej. [CLIENT_13, CLIENT_40]
       - organization
       - note
     rule: "`client` en una nota que no resuelve a un id registrado → ERROR"
@@ -83,8 +83,8 @@ optional_fields:
 # y es un concepto distinto (territorio del host, no metadata de entrada).
 
 # Jerarquía (Phase 2.5.1):
-# organization (ej. ACME) + client (ej. VIRTUCON) para entradas WORK.
-# ACME es siempre organización: nunca client, nunca project.
+# organization (ej. CLIENT_23) + client (ej. CLIENT_14) para entradas WORK.
+# CLIENT_23 es siempre organización: nunca client, nunca project.
 # Las áreas internas van a `org_scoped_areas` con bucket `_org/<area>`.
 
 enums:
@@ -101,7 +101,7 @@ example_entry_shape:
   path:
     windows: "/srv/acme\\EXAMPLE"
     wsl: "/srv/acme/EXAMPLE"
-  organization: "ACME"
+  organization: "CLIENT_23"
   client: "EXAMPLE"
   repository: null
   status: "unknown"
@@ -113,6 +113,6 @@ example_entry_shape:
 
 policy:
   do_not_scan_entire_d: true
-  do_not_auto_register_multiplica_children: true
+  do_not_auto_register_CLIENT_23_children: true
   discovery_may_be_assisted_later_but_registration_is_explicit: true
   reconciliation_job: "core/naming/cli.py --reconcile (drift registro ↔ WORK ↔ Knowledge)"

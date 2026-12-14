@@ -48,7 +48,7 @@ contract. `CLAUDE.md` exists only as an `@import` for Claude.
 
 ## Rules do NOT follow you to other workspaces (the key gotcha)
 
-If you open a **client tree** (`D:\ACME\XXX`) as the workspace:
+If you open a **client tree** (`D:\CLIENT_23\XXX`) as the workspace:
 
 - Cursor loads rules from **that** workspace root (`.cursor/rules`, `AGENTS.md`) — which
   does not exist there — plus **User Rules**.
@@ -66,7 +66,7 @@ apply elsewhere, combine:
 3. **MCP (already global):** `personal-ai-harness` in `~/.cursor/mcp.json` → Knowledge,
    Memory, retrieval and vault metadata work in **any** workspace.
 
-### Why not put `D:\ACME` inside `~/harness-devops`?
+### Why not put `D:\CLIENT_23` inside `~/harness-devops`?
 
 It would work mechanically (nested rules), but it is the wrong trade-off: those are
 **client git checkouts**, and nesting them would pull unrelated repos into the harness
@@ -159,7 +159,7 @@ Consecuencia: `.claude/skills` es un **bus compartido** (Claude Code + OpenCode)
 eso el harness cablea **dos** junctions por workspace (`.cursor/skills` +
 `.claude/skills`) y cubre **tres** tools; Antigravity usaría `.agents/skills`, que hoy
 no se cablea porque el operador no usa esa tool. Verificado en vivo con
-`opencode debug skill` en `D:\ACME\NORTHWIND`: 29 shared + 3 de proyecto.
+`opencode debug skill` en `D:\CLIENT_23\CLIENT_12`: 29 shared + 3 de proyecto.
 
 ### CRITICAL: use Windows links, not WSL symlinks
 
@@ -219,7 +219,7 @@ were essentially never called, and their schemas cost context on every turn
   - `skills-projects/` (**10**) — por cliente/workspace, declaradas en
     `config/project-skills.tsv` y activadas con
     `skills/harness-init/scripts/wire_project_skills.sh`.
-  - `skills-domains/` (**6**) — por *dominio de conocimiento* (p. ej. `VEHEMENT`), que **no**
+  - `skills-domains/` (**6**) — por *dominio de conocimiento* (p. ej. `CLIENT_8`), que **no**
     es un cliente: `config/domain-skills.tsv`, junction sólo en su workspace.
   Note: the Claude **desktop app** does not read `~/.claude/skills`.
   Editing a skill anywhere edits the repo copy (same inode).

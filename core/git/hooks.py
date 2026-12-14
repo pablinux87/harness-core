@@ -10,7 +10,7 @@ from .discover import discover_root
 from .runner import GitError, run_git
 
 _SCRIPTS = Path(__file__).resolve().parents[1]
-import sys
+
 
 from core.harness_paths import require_agent_root  # noqa: E402
 
@@ -54,7 +54,7 @@ LOG_DIR="${{GIT_COMMON}}/harness-hooks-log"
 mkdir -p "${{LOG_DIR}}"
 ts="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 echo "${{ts}} hook=${{HOOK_NAME}} cwd=${{REPO_ROOT}}" >> "${{LOG_DIR}}/${{HOOK_NAME}}.log"
-{guard_block}{gate_block}# Optional project hook (must stay local / non-secret):
+{guard_block}{secrets_block}{gate_block}# Optional project hook (must stay local / non-secret):
 EXTRA="${{REPO_ROOT}}/.harness/hooks/${{HOOK_NAME}}"
 if [[ -x "${{EXTRA}}" ]]; then
   exec "${{EXTRA}}" "$@"
@@ -126,8 +126,33 @@ def _gate_block(hook_name: str) -> str:
     return _GATE_BLOCK.replace("{mode}", mode)
 
 
+# Guard de secretos (core/git/secrets_guard.py): un `git commit` desde la terminal no
+# pasaba por el escaneo — sólo lo hacía GitService.commit (MCP). pre-commit mira el
+# índice; pre-push los commits sin pushear. Mismo criterio de falla que el de contrato.
+_SECRETS_BLOCK = """
+# Guard de secretos: patrón de contenido / nombre sensible en lo que va al repo.
+SECRETS="${HARNESS_ROOT}/core/git/hooks/guard-secrets.sh"
+if [[ -f "${SECRETS}" ]]; then
+  bash "${SECRETS}" {mode} || exit 1
+elif [[ -n "${HARNESS_ROOT}" ]]; then
+  echo "harness hook: hay harness en ${HARNESS_ROOT} pero falta ${SECRETS}" >&2
+  exit 1
+fi
+"""
+
+_SECRETS_MODES = {"pre-commit": "--staged", "pre-push": "--unpushed", "commit-msg": None}
+
+
+def _secrets_block(hook_name: str) -> str:
+    mode = _SECRETS_MODES.get(hook_name)
+    if mode is None:
+        return ""
+    return _SECRETS_BLOCK.replace("{mode}", mode)
+
+
 def render_hook(hook_name: str) -> str:
     return HOOK_TEMPLATE.format(hook_name=hook_name, guard_block=_guard_block(hook_name),
+                                secrets_block=_secrets_block(hook_name),
                                 gate_block=_gate_block(hook_name))
 
 

@@ -11,7 +11,7 @@ metadata-heavy index I/O ~15-70x slower than native ext4).
 |-----------|----------|--------------|
 | Harness code/config | `AGENT_ROOT` (`~/harness-devops`) | No (source of truth) |
 | Knowledge | `AGENT_KNOWLEDGE_ROOT` (`~/harness-devops\knowledge`) | No |
-| Client trees | `D:\ACME` etc. | No (out of scope) |
+| Client trees | `D:\CLIENT_23` etc. | No (out of scope) |
 | Indexes | `AGENT_INDEX_ROOT` (default `AGENT_RUNTIME_ROOT/indexes`) | Yes |
 | Python venv + model cache | `AGENT_RUNTIME_ROOT` | **Yes** |
 

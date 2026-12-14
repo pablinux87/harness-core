@@ -82,7 +82,7 @@ Si no hay Node/`mmdc`, igual se puede escribir el Mermaid; sólo validar a mano
 
 ## Principio rector (alcance) — idéntico a infra-diagram
 
-- **Es infra/devops, no aplicación.** Representa la **plataforma desplegada**.
+- **Es infra/devops, no aplicación.** Representa la **CLIENT_28 desplegada**.
 - **El inventario se extrae de la capa de infra** (`*.tf`, `k8s/`, `helm/`, CI,
   ConfigMaps/Secrets), **NO de `src/`**. Si una dependencia no está declarada en
   infra, no va en el diagrama.

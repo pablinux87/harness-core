@@ -1,9 +1,9 @@
 ---
-description: Evaluar con sinceridad si una skill nueva aporta valor real antes de crearla.
+description: "Evaluar con sinceridad si una skill nueva aporta valor real antes de crearla."
 alwaysApply: false
 ---
-
-# Filtro de valor para skills
+<!-- GENERADO por tools/gen-ide-rules.py desde RULES.md — no editar a mano. -->
+### Filtro de valor para skills
 
 Antes de proponer crear una skill, evaluar si aporta valor real:
 

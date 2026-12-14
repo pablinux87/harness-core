@@ -386,6 +386,13 @@ def _sync_one(repo_dir: Path, t: dict, sha: str, synced: str) -> str:
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(sib, dest)
         target_md = local if local.suffix == ".md" else (local / "SKILL.md")
+        # Idempotencia real: si el contenido (sin el `synced:` volátil) ya es el
+        # esperado, no se reescribe. Reescribir cambia el mtime y hace que dos
+        # corridas seguidas difieran por el timestamp, no por el contenido.
+        if target_md.is_file() and _strip_synced(
+            target_md.read_text(encoding="utf-8")
+        ) == _strip_synced(rendered):
+            return "overlay (sin cambios)"
         target_md.write_text(rendered, encoding="utf-8")
         return "overlay"
 

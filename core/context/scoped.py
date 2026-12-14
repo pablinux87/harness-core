@@ -21,13 +21,13 @@ Policy/Gateway remain authoritative.
 
 from __future__ import annotations
 
-import sys
+
 from pathlib import Path
 from typing import Any, Literal
 
 from .discovery import CandidateDiscoveryResult
-from .model import ResolutionResult
-from .registry import HierarchyRegistry, build_registry_from_dir
+
+from .registry import build_registry_from_dir
 from .resolver import ContextResolver
 from .session import ContextSession
 
@@ -109,7 +109,7 @@ def scoped_search(
         filters = resolution.context.to_retrieval_filters()
     else:
         # Informational: el contexto reordena, no excluye. Filtrar dejaba fuera
-        # las notas sin cliente (conocimiento de plataforma) y la búsqueda
+        # las notas sin cliente (conocimiento de CLIENT_28) y la búsqueda
         # volvía irrelevante o vacía. ADR-0004.
         if resolution.is_ok():
             boost = resolution.context.to_retrieval_filters()

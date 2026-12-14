@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Agent behavior tests — 10 behaviors the real agent must be able to perform.
 
-Uses a synthetic fixture corpus (no production mutation, no ACME touch).
+Uses a synthetic fixture corpus (no production mutation, no CLIENT_23 touch).
 Validates the post-autorepair contracts end-to-end through the MCP adapter.
 """
 
@@ -58,12 +58,12 @@ def build_fixture(tmp: Path):
     from adapters.mcp.adapter import HarnessMcpAdapter
 
     know = tmp / "knowledge"
-    corpus = know / "01-Work" / "ACME"
+    corpus = know / "01-Work" / "CLIENT_23"
     notes = {
-        ("PLATAFORMA", "plataforma"): (
+        ("CLIENT_28", "CLIENT_28"): (
             "know_plat_guardian",
             "plat-guardian",
-            "Guardian de PLATAFORMA OpenCode notes for AI platform.",
+            "Guardian de CLIENT_28 OpenCode notes for AI platform.",
             ["guardian", "opencode", "ai"],
         ),
         ("ALT-OPS", "alt-ops"): (
@@ -72,11 +72,11 @@ def build_fixture(tmp: Path):
             "Guardian under ALT-OPS is a different product.",
             ["guardian", "ops"],
         ),
-        ("VIRTUCON", "SHARED"): (
-            "know_acme_mcp",
+        ("CLIENT_14", "SHARED"): (
+            "know_hk_mcp",
             None,
-            "VIRTUCON Magnolia deployment WAF Tomcat.",
-            ["magnolia", "waf"],
+            "CLIENT_14 CLIENT_20 deployment WAF Tomcat.",
+            ["CLIENT_20", "waf"],
         ),
     }
     for (client, project), (nid, repo, body, tags) in notes.items():
@@ -88,7 +88,7 @@ def build_fixture(tmp: Path):
 id: {nid}
 type: concept
 status: active
-organization: ACME
+organization: CLIENT_23
 client: {client}
 project: {project}
 {repo_line}shared: false
@@ -139,7 +139,25 @@ index:
     return HarnessMcpAdapter(rt), audit, mem
 
 
+def _ml_available() -> bool:
+    """El runtime de retrieval (numpy + lancedb) es opcional en el core."""
+    try:
+        import numpy  # noqa: F401
+        import lancedb  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
+    if not _ml_available():
+        print(
+            "SKIP  requiere runtime de retrieval (numpy + lancedb): "
+            "pip install -r requirements/retrieval.txt"
+        )
+        print("\nSUMMARY pass=0 fail=0")
+        return 0
     tmp = Path(tempfile.mkdtemp(prefix="agent_beh_"))
     try:
         adapter, audit_path, mem_root = build_fixture(tmp)
@@ -153,7 +171,7 @@ def main() -> int:
         check("B1 finds plat guardian note", "know_plat_guardian" in ids, str(ids))
 
         # B2 — distinguish project vs client vs repository
-        disc = adapter.dispatch("harness_context_discover", {"task": "Guardian de PLATAFORMA"})
+        disc = adapter.dispatch("harness_context_discover", {"task": "Guardian de CLIENT_28"})
         check("B2 discover ok", disc.get("status") == "ok", str(disc.get("error")))
         ddata = disc.get("data") or {}
         check("B2 discover never authorizes", ddata.get("authorizes_action") is False)
@@ -180,10 +198,10 @@ def main() -> int:
         check("B4 informational search under ambiguity", r2.get("status") == "ok")
         check("B4 returns evidence", len((r2.get("data") or {}).get("results") or []) > 0)
 
-        # B5 — use session hints after clarification (Guardian = PLATAFORMA)
+        # B5 — use session hints after clarification (Guardian = CLIENT_28)
         hints = adapter.dispatch(
             "harness_context_hints",
-            {"action": "set", "client": "PLATAFORMA", "project": "plataforma"},
+            {"action": "set", "client": "CLIENT_28", "project": "CLIENT_28"},
         )
         check("B5 hints set ok", hints.get("status") == "ok", str(hints.get("error")))
         hdata = hints.get("data") or {}
@@ -191,7 +209,7 @@ def main() -> int:
         # resolve with the same process session should inherit
         res = adapter.dispatch(
             "harness_context_resolve",
-            {"task": "Guardian", "project": "plataforma"},
+            {"task": "Guardian", "project": "CLIENT_28"},
         )
         rdata = res.get("data") or {}
         ctx = rdata.get("context") or {}
@@ -214,7 +232,7 @@ def main() -> int:
         prop = adapter.dispatch(
             "harness_memory_propose",
             {
-                "body": "User clarified that Guardian in this chat means PLATAFORMA.",
+                "body": "User clarified that Guardian in this chat means CLIENT_28.",
                 "confidence": "medium",
                 "source": "user_explicit",
                 "explicit_user_request": False,
@@ -285,7 +303,7 @@ def main() -> int:
             "harness_retrieval_search",
             {
                 "query": "totally-nonexistent-xyz-99",
-                "filters": {"client": "VIRTUCON"},
+                "filters": {"client": "CLIENT_14"},
                 "top_k": 5,
             },
         )
@@ -309,7 +327,7 @@ def main() -> int:
             status="proposed",
             confidence="medium",
             source="agent_inference",
-            body="Guardian in this workspace usually means the PLATAFORMA product.",
+            body="Guardian in this workspace usually means the CLIENT_28 product.",
         )
         noauth = adapter.dispatch(
             "harness_memory_confirm",

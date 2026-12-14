@@ -40,7 +40,7 @@ MAX_TOTAL = 2200
 HEADER = (
     "[HARNESS DEV OPS] Fuente única de knowledge/memory/retrieval = el harness padre "
     "({hub}, MCP personal-ai-harness). Contrato: AGENTS.md + RULES.md del harness.\n"
-    "- Antes de afirmar hechos de plataforma/clientes: harness_retrieval_search (+ harness_memory_search).\n"
+    "- Antes de afirmar hechos de CLIENT_28/clientes: harness_retrieval_search (+ harness_memory_search).\n"
     "- Al cerrar, capturá: preferencias/correcciones → harness_memory_propose; hechos de dominio → "
     "harness_knowledge_write. Sin secretos ni transcripts.\n"
     "- No crear knowledge/memory local en el workspace: los mini-harness guardan solo estado "

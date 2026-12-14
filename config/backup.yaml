@@ -117,7 +117,7 @@ exclude_globs:
       - "**/*.age.key"
       - "**/vault/identity.txt"
       - "**/vault/identity.key"
-  - reason: "Git metadata optional; repos under ACME are out of scope"
+  - reason: "Git metadata optional; repos under CLIENT_23 are out of scope"
     patterns:
       - "**/.git/**"
 

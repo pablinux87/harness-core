@@ -19,7 +19,7 @@ try:
 except Exception:  # pragma: no cover
     yaml = None
 
-from .registry import ORG_LEVEL, Registry, load_registry, normalize
+from .registry import ORG_LEVEL, Registry, load_registry
 
 # Fallback: lo que vale si `config/knowledge.yaml` no se puede leer. La fuente
 # canónica es el YAML; este set existe para que el validador nunca dependa de I/O.
@@ -212,7 +212,8 @@ def parse_frontmatter(text: str) -> dict:
             d = yaml.safe_load(raw)
             if isinstance(d, dict):
                 return d
-        except Exception:
+        except yaml.YAMLError:
+            # Frontmatter inválido: cae al parser línea a línea de abajo.
             pass
     d = {}
     for line in raw.splitlines():

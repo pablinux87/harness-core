@@ -26,4 +26,4 @@
 3. Verify `age -d -i identity artifact.age` round-trip on a synthetic test
 4. Run healthcheck + vault tests
 
-Client trees (`D:\ACME`) are **not** required to recover Vault secrets.
+Client trees (`D:\CLIENT_23`) are **not** required to recover Vault secrets.

@@ -21,7 +21,7 @@ from core.runtime.gateway import ActionGateway
 from core.runtime.policy import ActionRequest, PolicyEngine
 
 from .handlers import get_handler
-from .model import JobDefinition
+
 from .store import JobStore
 
 

@@ -1,15 +1,15 @@
 ---
 name: skill-audit
 description: >-
-  Audita skills de agente: higiene ACME (paths, triggers, Harness bridge,
+  Audita skills de agente: higiene CLIENT_23 (paths, triggers, Harness bridge,
   secretos) más escaneo de seguridad Sentry (prompt injection, scripts, supply
   chain). Usar al pedir scan/audit de skill, antes de instalar skills de GitHub,
   o al revisar ~/.cursor/skills / plat-skills.
 ---
 
-# Skill audit (ACME + Sentry)
+# Skill audit (CLIENT_23 + Sentry)
 
-**Decisión:** no reinventar un scanner de seguridad. Usamos [skill-scanner](../skill-scanner/SKILL.md) (Sentry) para threats; esta skill añade **higiene ACME** que Sentry no cubre.
+**Decisión:** no reinventar un scanner de seguridad. Usamos [skill-scanner](../skill-scanner/SKILL.md) (Sentry) para threats; esta skill añade **higiene CLIENT_23** que Sentry no cubre.
 
 ## Cuándo
 
@@ -26,7 +26,7 @@ description: >-
 | “todas las mías” | cada `*/SKILL.md` bajo `~/.cursor/skills/` (omitir `skill-scanner` self si molesta) |
 | plat-skills | tree del repo clonado |
 
-## Fase A — Higiene ACME (siempre)
+## Fase A — Higiene CLIENT_23 (siempre)
 
 Con Grep/Read sobre `SKILL.md` (+ `scripts/` si hay):
 
@@ -38,7 +38,7 @@ Con Grep/Read sobre `SKILL.md` (+ `scripts/` si hay):
 | Ops sin bridge | skill cloud/CI/DNS sin mencionar `ops-harness-bridge` / harness | Medium |
 | Secretos en claro | tokens, passwords reales (no placeholders `<password>`) | Critical |
 | Apply sin gate | sugiere `terraform apply` / `make apply` sin “solo si el usuario pide” | High |
-| SoT confusa | dice que `.local-data` es la fuente de verdad de plataforma | Medium |
+| SoT confusa | dice que `.local-data` es la fuente de verdad de CLIENT_28 | Medium |
 | Skill hinchada | SKILL.md &gt; ~400 líneas sin `references/` | Low |
 
 Falsos positivos esperables: placeholders (`<password>`, `ghp_...`), docs de recovery con ejemplos enmascarados.
@@ -68,7 +68,7 @@ Si `uv` falla → solo Fase A + revisión manual de `scripts/`.
 ```markdown
 ## Skill audit: <name>
 
-### Higiene ACME
+### Higiene CLIENT_23
 - Findings: …
 - Risk: Clean | Low | Medium | High
 
@@ -90,7 +90,7 @@ Safe to keep | Fix then keep | Do not install / quarantine
 | `skill-scanner` | Motor seguridad (no borrar) |
 | `skill-promote-pattern` | Crear/arreglar estructura |
 | `ops-harness-bridge` | Qué deben linkear las ops |
-| `terraform-skill` | Calidad TF (Anton); pe1 sigue siendo el runbook ACME |
+| `terraform-skill` | Calidad TF (Anton); pe1 sigue siendo el runbook CLIENT_23 |
 
 ## No hacer
 

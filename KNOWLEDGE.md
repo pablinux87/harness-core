@@ -90,7 +90,7 @@ Canonical `type` values:
 | `gotcha` | Algo **no** funciona como parece obvio; se busca por el síntoma, no por el tema |
 | `incident` | Qué se rompió, impacto, causa raíz y **lo que no fue la causa** |
 
-`gotcha` e `incident` se adoptaron el 2026-10-22 desde `plat-knowledge-base`: el corpus
+`gotcha` e `incident` se adoptaron el 2026-10-22 desde `CLIENT_36`: el corpus
 local ya tenía decenas de notas de ese tipo disfrazadas de `concept`/`procedure`, y
 perdían el dato que las hace recuperables (el síntoma y el descarte).
 
@@ -125,7 +125,7 @@ Las áreas internas de la organización (no comerciales) viven bajo el segmento 
 
 ### Hard rules
 
-- An employer folder such as `ACME` is an **ORGANIZATION**, never a `project`.
+- An employer folder such as `CLIENT_23` is an **ORGANIZATION**, never a `project`.
 - A client may have many projects; projects never own the organization.
 - Filesystem folder names under the client tree are **path hints**, not identity.
 - Canonical IDs are stable slugs independent of path spelling.
@@ -219,7 +219,7 @@ Severidad: en `--strict` (gate de commit, retrofit) la omisión es `ERROR`; en `
 **vencida** (`revisar_despues_de` en el pasado) es siempre `WARN`: se cita, se revalida
 y se actualiza — bloquear el commit solo lograría que se posponga la revalidación.
 
-> Origen: `plat-knowledge-base` (equipo, 2026-10). El motor de retrieval del harness ya
+> Origen: `CLIENT_36` (equipo, 2026-10). El motor de retrieval del harness ya
 > era mejor; lo que faltaba era darle síntomas que indexar.
 
 ### Por qué la ventana es por `type` y no una constante
@@ -237,12 +237,12 @@ si más del 40% del corpus vence en un mismo mes.
 Represent **relationships and identifiers**, never secrets:
 
 ```yaml
-organization: ACME
-client: VIRTUCON
+organization: CLIENT_23
+client: CLIENT_14
 project: project-a
 cloud_provider: azure
-cloud_tenant_ref: VIRTUCON-tenant-id-or-name
-cloud_subscription_ref: sub-VIRTUCON-prod
+cloud_tenant_ref: CLIENT_14-tenant-id-or-name
+cloud_subscription_ref: sub-CLIENT_14-prod
 environment: prod
 ```
 
@@ -292,14 +292,14 @@ environment, type, status, tags, shared, resource_kind
 
 ### Cross-client rule
 
-A VIRTUCON task should prefer VIRTUCON material when the client is known:
+A CLIENT_14 task should prefer CLIENT_14 material when the client is known:
 
 ```text
-organization=ACME
-client=VIRTUCON
+organization=CLIENT_23
+client=CLIENT_14
 ```
 
-and should not blindly retrieve NORTHWIND / GLOBEX content with similar names.
+and should not blindly retrieve CLIENT_13 / CLIENT_18_MERLIN content with similar names.
 If the client/identity is not known, retrieve broadly and **report the ambiguity**
 instead of blocking (soft de-scoping, 2026-10).
 
@@ -338,9 +338,9 @@ Default exclusions (see `config/knowledge.yaml`): `.git`, `node_modules`, build/
 
 ---
 
-## 9. Heterogeneous WORK workspaces (e.g. VIRTUCON)
+## 9. Heterogeneous WORK workspaces (e.g. CLIENT_14)
 
-`D:\ACME\VIRTUCON` is expected to mix repos, docs, scripts, CI, infra, generated files, and possibly secrets.
+`D:\CLIENT_23\CLIENT_14` is expected to mix repos, docs, scripts, CI, infra, generated files, and possibly secrets.
 
 **This phase does not inspect or ingest it.**
 
@@ -349,7 +349,7 @@ Future safe strategy:
 1. Level 0 until a pilot corpus exists in Knowledge (authored/normalized Markdown).
 2. Discover **names only** via Project Registry (explicit), not recursive content ingest.
 3. Promote **documentation/runbooks** first (Level 1–2), never whole trees.
-4. Map folder `VIRTUCON` → client id `VIRTUCON`, organization `ACME`.
+4. Map folder `CLIENT_14` → client id `CLIENT_14`, organization `CLIENT_23`.
 5. Secret scan before any embed; fail closed on credential-like files.
 6. Evaluate cross-client isolation before Level 4+.
 

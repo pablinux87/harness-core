@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
+# Shim (RULES §5): tests 27c en core/runtime/tests (policy + auth).
 set -euo pipefail
-export PATH="/usr/bin:/bin:${HOME}/.local/bin:${PATH:-}"
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-export AGENT_ROOT="${AGENT_ROOT:-$ROOT}"
-# shellcheck source=../../harness_env.sh
-source "${AGENT_ROOT}/core/harness_env.sh"
+_h="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${_h}/../../harness_env.sh"
 export PYTHONPATH="${AGENT_ROOT}:${PYTHONPATH:-}"
-PY="${AGENT_PYTHON}"
-"$PY" "$(dirname "$0")/test_policy_27c.py"
-"$PY" "$(dirname "$0")/test_auth_semantics_27c.py"
+exec "${AGENT_PYTHON}" "${AGENT_ROOT}/core/run_tests.py" "${_h}/test_policy_27c.py" "${_h}/test_auth_semantics_27c.py"

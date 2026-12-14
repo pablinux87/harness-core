@@ -14,8 +14,8 @@ Mechanical questions (“current branch?”) use Git directly — no Knowledge/M
 
 | Concept | Example |
 |---------|---------|
-| Logical id | `ACME/VIRTUCON/VIRTUCON-module-rest-integration/...` |
-| Physical binding | `/srv/acme/VIRTUCON/VIRTUCON-module-rest-integration` |
+| Logical id | `CLIENT_23/CLIENT_14/CLIENT_14-module-rest-integration/...` |
+| Physical binding | `/srv/acme/CLIENT_14/CLIENT_14-module-rest-integration` |
 
 Same logical repo may exist as multiple clones/worktrees.
 

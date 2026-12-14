@@ -82,7 +82,7 @@ Consecuencias, para no re-descubrirlas:
 ```
 
 Why: project rules (`.cursor/rules/*.mdc`) and `AGENTS.md` only load when the
-workspace **is** the harness repo; in `D:\ACME\XXX` they do not load. This
+workspace **is** the harness repo; in `D:\CLIENT_23\XXX` they do not load. This
 hook runs globally, so every session starts with (a) the pointer to the single
 source of truth (`HARNESS-DEVOPS`) and (b) the operator's standing preferences
 from Memory. It is fire-and-forget and read-only: no writes, no secret bodies.
@@ -135,7 +135,7 @@ What it does:
 
 1. Reads a Cursor transcript JSONL (user/assistant **text** only; tool payloads
    are never read).
-2. Sends the turn text to a small LLM (opencode / LiteLLM ACME) with a
+2. Sends the turn text to a small LLM (opencode / LiteLLM CLIENT_23) with a
    strict JSON schema (max 3 items).
 3. Writes the accepted items through the harness runtime:
    - `memory` → `memory_candidate(persist=True, confidence=low)` → stays
@@ -159,3 +159,10 @@ overridable via `--llm-cmd` or `HARNESS_CAPTURE_CMD`.
 Tests: `capture/tests/test_headless_capture.py` (pure, offline; 31 checks),
 run via `capture/tests/run_tests.sh`.
 
+## Rules (`.cursor/rules/*.mdc`)
+
+Las reglas **no se editan acá**: la fuente única es `AGENTS.md` / `RULES.md`. Los `.mdc`
+con cabecera `GENERADO` salen de los bloques `<!-- ide-rule: {...} -->` de la fuente vía
+`python3 tools/gen-ide-rules.py` (y `--check` falla si hay drift). Los `.mdc` sin esa
+cabecera son manuales (punteros: `harness.mdc`, `jira.mdc`, `opencode-delegate.mdc`).
+Ver `docs/adr/ADR-0009-reglas-por-ide-como-proyecciones.md`.

@@ -2,8 +2,8 @@
 id: know_fix_005
 type: reference
 status: active
-organization: ACME
-client: NORTHWIND
+organization: CLIENT_23
+client: CLIENT_13
 project: Project_A
 repository: repo-frontend
 worktree: worktree-a

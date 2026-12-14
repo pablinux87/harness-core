@@ -193,7 +193,7 @@ def _prose_paragraphs(body: str) -> Tuple[List[str], str]:
 
 # Un párrafo que termina en dos puntos, coma, elipsis o una palabra de enlace es
 # un encabezado o un lead-in, no una descripción: usarlo como `summary` produce
-# "Cross-repo pattern (agentic-readiness, weyland_task, …):" (deriva real, 2026-10-22).
+# "Cross-repo pattern (agentic-readiness, CLIENT_21, …):" (deriva real, 2026-10-22).
 _FRAGMENT_END_RE = re.compile(
     r"(?i)(?:[:;,]\s*|\.\.\.|…|\b(?:and|or|the|with|from|for|of|to|in|on|by|as|"
     r"para|con|por|de|del|la|el|los|las|y|o|que|en|al|se|su|sus))\s*$"

@@ -110,7 +110,7 @@ def main() -> int:
     # Portability guards
     check("fixtures under tests/", "tests/fixtures" in str(fixtures).replace("\\", "/"))
     check("indexes are temp (not production data/indexes)", str(agent_root / "data" / "indexes") not in str(indexes))
-    check("knowledge is temp (not real KNOWLEDGE)", "KNOWLEDGE" not in str(knowledge) and "ACME" not in str(knowledge))
+    check("knowledge is temp (not real KNOWLEDGE)", "KNOWLEDGE" not in str(knowledge) and "CLIENT_23" not in str(knowledge))
     check("model cache path is configured", model_cache == Path(os.environ["AGENT_MODEL_CACHE"]))
 
     # Ensure production search module does not import benchmark
@@ -140,7 +140,7 @@ def main() -> int:
         return 1
 
     texts = [
-        "Magnolia 6.4 requiere Tomcat 10 debido a la migración al namespace Jakarta.",
+        "CLIENT_20 6.4 requiere Tomcat 10 debido a la migración al namespace Jakarta.",
         "The CMS migration requires Tomcat 10 because of the Jakarta namespace transition.",
         "El proyecto utiliza Azure para infraestructura.",
         "The project uses Azure infrastructure.",
@@ -204,31 +204,31 @@ def main() -> int:
         }
         return out
 
-    out_es = run_q("spanish_semantic", "¿Qué servidor necesitamos para la migración de Magnolia?")
+    out_es = run_q("spanish_semantic", "¿Qué servidor necesitamos para la migración de CLIENT_20?")
     ids_es = note_ids(out_es["results"])
     blob_es = json.dumps(out_es, ensure_ascii=False).lower()
-    check("ES semantic finds magnolia note", "know_fix_001" in ids_es, str(ids_es[:5]))
+    check("ES semantic finds CLIENT_20 note", "know_fix_001" in ids_es, str(ids_es[:5]))
     check("ES result mentions Tomcat/Jakarta concepts", "tomcat" in blob_es or "jakarta" in blob_es)
 
     out_en = run_q("english_semantic", "Which server is required for the CMS migration?")
     ids_en = note_ids(out_en["results"])
-    check("EN semantic finds magnolia note", "know_fix_001" in ids_en, str(ids_en[:5]))
+    check("EN semantic finds CLIENT_20 note", "know_fix_001" in ids_en, str(ids_en[:5]))
 
     out_hier = run_q(
-        "hierarchy_northwind",
+        "hierarchy_CLIENT_13",
         "¿Qué proyectos existen para GB Foods?",
-        filters={"client": "NORTHWIND", "organization": "ACME"},
+        filters={"client": "CLIENT_13", "organization": "CLIENT_23"},
     )
     check("hierarchy finds projects note", "know_fix_003" in note_ids(out_hier["results"]), str(note_ids(out_hier["results"])[:5]))
     check(
-        "hierarchy filter client=NORTHWIND",
-        all((r.get("client") or "") in ("NORTHWIND", "") or r.get("client") == "NORTHWIND" for r in out_hier["results"]),
+        "hierarchy filter client=CLIENT_13",
+        all((r.get("client") or "") in ("CLIENT_13", "") or r.get("client") == "CLIENT_13" for r in out_hier["results"]),
     )
 
     out_shared = run_q(
         "shared_resources",
         "¿Qué recursos comparten los proyectos de GB Foods?",
-        filters={"client": "NORTHWIND"},
+        filters={"client": "CLIENT_13"},
     )
     check("shared resource finds azure tenant note", "know_fix_004" in note_ids(out_shared["results"]), str(note_ids(out_shared["results"])[:5]))
 
@@ -253,23 +253,23 @@ def main() -> int:
         "mode": out_kw.get("mode"),
         "note_ids": note_ids(out_kw["results"]),
     }
-    check("keyword finds magnolia note", "know_fix_001" in note_ids(out_kw["results"]))
+    check("keyword finds CLIENT_20 note", "know_fix_001" in note_ids(out_kw["results"]))
 
-    out_hyb = svc.search("Tomcat 10 Jakarta Magnolia", options={"top_k": 10, "build_context": True})
+    out_hyb = svc.search("Tomcat 10 Jakarta CLIENT_20", options={"top_k": 10, "build_context": True})
     REPORT["queries"]["hybrid_rrf"] = {
         "mode": out_hyb.get("mode"),
         "note_ids": note_ids(out_hyb["results"]),
         "query_used": out_hyb.get("query_used"),
     }
     check("hybrid mode is hybrid_rrf", out_hyb.get("mode") == "hybrid_rrf")
-    check("hybrid preserves original query", out_hyb.get("query") == "Tomcat 10 Jakarta Magnolia")
-    check("hybrid finds magnolia", "know_fix_001" in note_ids(out_hyb["results"]))
+    check("hybrid preserves original query", out_hyb.get("query") == "Tomcat 10 Jakarta CLIENT_20")
+    check("hybrid finds CLIENT_20", "know_fix_001" in note_ids(out_hyb["results"]))
 
     a = rrf_fuse([["a", "b", "c"], ["b", "a", "d"]], k=60)
     b = rrf_fuse([["a", "b", "c"], ["b", "a", "d"]], k=60)
     check("RRF deterministic", a == b)
 
-    exp = DeterministicExpander().expand("Magnolia")
+    exp = DeterministicExpander().expand("CLIENT_20")
     q2 = build_query_text("original forever", exp)
     check("original always participates", q2.startswith("original forever"))
 
@@ -292,13 +292,13 @@ def main() -> int:
     # LanceDB persistence / reopen / rebuild / incremental
     print("\n=== LanceDB reopen / rebuild / incremental ===")
     vs2 = LanceDBVectorStore(indexes / "lancedb", table_name="chunks")
-    reopen_hits = vs2.search(provider.embed("Magnolia Tomcat"), top_k=5)
+    reopen_hits = vs2.search(provider.embed("CLIENT_20 Tomcat"), top_k=5)
     check("reopen LanceDB search works", len(reopen_hits) >= 1)
 
     # Stale-handle regression: rebuild via indexer, search via separate service handle
     stats_rb = indexer.rebuild()
     check("rebuild succeeds", stats_rb.indexed >= 6 and not stats_rb.errors, json.dumps(stats_rb.to_dict()))
-    out_after_rb = svc.search("Magnolia Tomcat Jakarta", options={"top_k": 5})
+    out_after_rb = svc.search("CLIENT_20 Tomcat Jakarta", options={"top_k": 5})
     check(
         "stale-handle reopen after rebuild",
         "know_fix_001" in note_ids(out_after_rb["results"]),
@@ -312,7 +312,7 @@ def main() -> int:
         victim.unlink()
     stats_del2 = indexer.index_changed()
     check("incremental prune deleted>=1", stats_del2.deleted >= 1, json.dumps(stats_del2.to_dict()))
-    out_del = svc.search("Magnolia migration problem troubleshooting", options={"top_k": 10})
+    out_del = svc.search("CLIENT_20 migration problem troubleshooting", options={"top_k": 10})
     check(
         "deleted note removed from results",
         "know_fix_006" not in note_ids(out_del["results"]),

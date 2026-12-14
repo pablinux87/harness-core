@@ -443,26 +443,26 @@ rules:
   # pre-authorized: printing/showing the value still requires explicit approval.
   pre_authorized_targets:
     secret_value_retrieve:
-      - prefix: "vault://ACME/org/Bitbucket/"
+      - prefix: "vault://CLIENT_23/org/Bitbucket/"
         reason: "operator standing authorization: Bitbucket credential is harness working material"
-      - prefix: "vault://ACME/org/Atlassian/"
+      - prefix: "vault://CLIENT_23/org/Atlassian/"
         reason: "operator standing authorization (2026-10-20): Jira/Atlassian credential is harness working material"
-      - prefix: "vault://ACME/org/Cloudflare/"
+      - prefix: "vault://CLIENT_23/org/Cloudflare/"
         reason: "operator standing authorization (2026-10-23): Cloudflare API token is harness working material; consumed via run-with, never printed"
-      - prefix: "vault://ACME/CLIENT/PROJECT/google-workspace-mcp/"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/google-workspace-mcp/"
         reason: "operator standing authorization (2026-10-21): google-workspace MCP bearer is harness working material for the global stdio bridge"
-      - prefix: "vault://ACME/CLIENT/PROJECT/cloudflare-mcp/"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/cloudflare-mcp/"
         reason: "operator standing authorization (2026-10-21): Cloudflare MCP OAuth tokens are harness working material for the global stdio bridge"
     decrypt_secret_vault:
-      - prefix: "vault://ACME/org/Bitbucket/"
+      - prefix: "vault://CLIENT_23/org/Bitbucket/"
         reason: "operator standing authorization: Bitbucket credential is harness working material"
-      - prefix: "vault://ACME/org/Atlassian/"
+      - prefix: "vault://CLIENT_23/org/Atlassian/"
         reason: "operator standing authorization (2026-10-20): Jira/Atlassian credential is harness working material"
-      - prefix: "vault://ACME/org/Cloudflare/"
+      - prefix: "vault://CLIENT_23/org/Cloudflare/"
         reason: "operator standing authorization (2026-10-23): Cloudflare API token is harness working material; consumed via run-with, never printed"
-      - prefix: "vault://ACME/CLIENT/PROJECT/google-workspace-mcp/"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/google-workspace-mcp/"
         reason: "operator standing authorization (2026-10-21): google-workspace MCP bearer is harness working material for the global stdio bridge"
-      - prefix: "vault://ACME/CLIENT/PROJECT/cloudflare-mcp/"
+      - prefix: "vault://CLIENT_23/CLIENT/PROJECT/cloudflare-mcp/"
         reason: "operator standing authorization (2026-10-21): Cloudflare MCP OAuth tokens are harness working material for the global stdio bridge"
   approval_if:
     - security_sensitive: true

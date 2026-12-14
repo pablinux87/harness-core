@@ -1,132 +1,28 @@
-# Project Registry — instancia (Phase 2.2 → activada 2026-10-06)
+# Project Registry — ejemplo (sintético).
 #
-# Activa el schema `project-registry.schema.yaml` (que estaba `schema_only`).
-# Ver ADR-0002 (transición de "registry derivado" a "registro explícito").
-#
-# Autoridad: ESTE archivo es la autoridad de identidad (organization / client).
-# Semilla: el árbol WORK `D:\ACME` a 2 niveles. La reconciliación verifica
-# que coincidan; ninguna de las dos manda sola.
-#
-# Reglas:
-#   - `ACME` es ORGANIZATION, nunca client ni project.
-#   - El `client` canónico = slug EXACTO del nivel-1 de WORK.
-#   - El `project` canónico = slug EXACTO del nivel-2 de WORK (prefijo de repo incluido).
-#   - `_org` es el bucket reservado para lo interno de la organización (no cliente).
-#   - Nada acá proviene de escanear `D:\` completo: son decisiones explícitas.
+# El registry real es la autoridad de identidad de una instalación y vive sólo ahí.
+# Este archivo da forma válida para arrancar: reemplazalo con el tuyo
+# (`bash core/setup/init-install.sh` genera uno vacío).
 
 version: 1
 status: active
-updated: 2026-10-28
+updated: 2026-01-01
 
-# --- Organizaciones (lista ABIERTA: se registra, no se enumera) ---
 organizations:
   ACME:
-    display: ACME
-    container: "01-Work/ACME"
+    name: ACME
     work_dir: "/srv/acme"
-    aliases: [ACME, onemultiplica, ACME]
-  WAYLAND:
-    display: WAYLAND
-    container: null
-    work_dir: null
-    notes: "Organización separada (ref de vault GitLab-WAYLAND). No tiene árbol WORK en /srv/acme."
 
-# --- Áreas internas de la organización (nivel-1 de WORK que NO es cliente) ---
-org_scoped_areas:
-  VEHEMENT:
-    slug: VEHEMENT
-    kb_dir: "_org/VEHEMENT"
-    notes: "Programa transversal: descomisar cuentas/recursos de muchos proyectos X."
-  PLATAFORMA:
-    slug: plataforma
-    kb_dir: "_org/plataforma"
-    notes: "Área de DEVOPS de ACME (nombre de área, no cliente)."
-  INTEGRA-PLATFORM:
-    slug: integra-platform
-    kb_dir: "_org/integra-platform"
-    notes: "Producto interno de PLATAFORMA."
-  ACME:
-    slug: ACME
-    kb_dir: "_org"
-    notes: "Contenedor de lo interno de la org sin área propia (grafana-local, ai-platform, learning-path)."
-  UMBRELLA:
-    slug: UMBRELLA
-    kb_dir: "_org/UMBRELLA"
-    notes: "Equipo interno UMBRELLA (no cliente comercial); prod en GCP UMBRELLA-{test,prod}-482800."
-  AGENTIC-EXPERIENCE:
-    slug: agentic-experience
-    kb_dir: "_org/agentic-experience"
-    notes: "Iniciativa/producto interno Agentic Experience (AE); no cliente comercial."
-  RALLY-AI:
-    slug: rally-ai
-    kb_dir: "_org/rally-ai"
-    notes: "Producto interno Rally-AI (namespace rally-ia); no cliente comercial."
-
-# --- Clientes (slug = nivel-1 exacto de /srv/acme) ---
 clients:
-  INITECH: {}
-  EVG: {}
-  CYBERDYNE:
-    notes: "Unidad Evolve Tech. Separada de EVG por decisión del operador (2026-10-28); no mezclar."
-  FIATC: {}
   NORTHWIND:
-    aliases: [NORTHWIND, GB-FOODS, northwind_note]
-  VIRTUCON: {}
-  PENNYSILV: {}
-  KOBHO-LABS: {}
+    organization: ACME
   GLOBEX:
-    aliases: [GLOBEX]
-  MAGNOLIA: {}
-  MIXER-PACK:
-    aliases: [MIXERANDPACK, mixerandpack, MIXER_AND_PACK]
-  PLAN-SEGURO:
-    aliases: ["Plan Seguro", PLAN_SEGURO, planseguro]
-  PRESIDENTE: {}
-  MASSIVE:
-    aliases: [REIG_JOFRE]
-  TELCEL:
-    aliases: [Telcel, telcel]
-  SOYLENT:
-    notes: "Workspace con harness-init y sin proyectos al 2026-12-03; confirmar si es cliente o área."
+    organization: ACME
 
-# --- Nivel-2 de WORK que NO es un proyecto (evita huecos fantasma en --reconcile) ---
-non_projects:
-  - {client: INITECH,            path: docs,          reason: documentación, no proyecto}
-  - {client: VEHEMENT,           path: aws,           reason: nube, no proyecto}
-  - {client: VEHEMENT,           path: azure,         reason: nube, no proyecto}
-  - {client: VEHEMENT,           path: gcp,           reason: nube, no proyecto}
-  - {client: VEHEMENT,           path: bitbucket,     reason: herramienta, no proyecto}
-  - {client: VEHEMENT,           path: digitalocean,  reason: nube, no proyecto}
-  - {client: VEHEMENT,           path: ACME,    reason: nube/tenant, no proyecto}
-  - {client: VEHEMENT,           path: _plantillas,   reason: plantillas, no proyecto}
-  - {client: EVG,                path: terraform,     reason: infra compartida, no proyecto}
-  - {client: NORTHWIND,            path: docs,          reason: documentación, no proyecto}
-  - {client: NORTHWIND,            path: secrets,       reason: bóveda local, no proyecto}
-  - {client: NORTHWIND,            path: ago,           reason: residuo (dir suelto), no proyecto}
-  - {client: VIRTUCON,           path: XERPA_CERT,    reason: certificado/infra, no proyecto}
-  - {client: VIRTUCON,           path: _cursor-hub,   reason: tooling, no proyecto}
-  - {client: VIRTUCON,           path: _internal-docs, reason: docs internas, no proyecto}
-  - {client: VIRTUCON,           path: _local-backups, reason: backups, no proyecto}
-  - {client: KOBHO-LABS,         path: nul,           reason: artefacto de Windows, no proyecto}
-  - {client: GLOBEX,       path: docs,          reason: documentación, no proyecto}
-  - {client: PLAN-SEGURO,        path: ops-backup,    reason: infra de backup, no proyecto}
-  - {client: PLAN-SEGURO,        path: repos,         reason: contenedor de repos, no proyecto}
-  - {client: PRESIDENTE,         path: AWS,           reason: nube, no proyecto}
-  - {client: PRESIDENTE,         path: AZURE,         reason: nube, no proyecto}
-  - {client: PRESIDENTE,         path: GCP,           reason: nube, no proyecto}
-  - {client: PRESIDENTE,         path: migracion,     reason: actividad, no proyecto}
-  - {client: PRESIDENTE,         path: secrets,       reason: bóveda local, no proyecto}
-  - {client: INTEGRA-PLATFORM,   path: ";",           reason: archivo basura, no proyecto}
-  - {client: AGENTIC-EXPERIENCE, path: repos,         reason: contenedor de repos, no proyecto}
-  - {client: AGENTIC-EXPERIENCE, path: secrets,       reason: bóveda local, no proyecto}
-  - {client: UMBRELLA,             path: runbooks,      reason: documentación, no proyecto}
-  - {client: UMBRELLA,             path: scripts,       reason: tooling, no proyecto}
-  - {client: RALLY-AI,           path: secrets,       reason: bóveda local, no proyecto}
-  - {client: RALLY-AI,           path: bitbucket-gcp-ai, reason: checkout TF compartido, no proyecto}
-  - {client: EVG,                path: Rally-IA,      reason: legado movido a RALLY-AI, no proyecto}
-  - {client: TELCEL,             path: secrets,       reason: bóveda local, no proyecto}
-
-policy:
-  do_not_scan_entire_d: true
-  do_not_auto_register_multiplica_children: true
-  registration_is_explicit: true
+projects:
+  Alpha:
+    client: NORTHWIND
+    repositories: [repo-alpha]
+  Beta:
+    client: GLOBEX
+    repositories: [repo-beta]

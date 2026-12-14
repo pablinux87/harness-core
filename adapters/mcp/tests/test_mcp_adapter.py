@@ -53,18 +53,18 @@ def _clients_in_results(results: list) -> set[str]:
         nid = str(r.get("note_id") or "")
         path = str(r.get("path") or "")
         blob = f"{nid} {path}".upper()
-        for name in ("VIRTUCON", "INITECH", "NORTHWIND", "MAGNOLIA"):
+        for name in ("CLIENT_14", "CLIENT_1", "CLIENT_13", "CLIENT_20"):
             if name in blob or name.lower() in nid.lower():
                 # map note id prefixes from fixtures
                 pass
-        if "know_acme_" in nid or "VIRTUCON" in blob:
-            out.add("VIRTUCON")
-        if "know_bn_" in nid or "INITECH" in blob:
-            out.add("INITECH")
-        if "know_northwind_" in nid or "NORTHWIND" in blob or "NORTHWIND" in blob:
-            out.add("NORTHWIND")
-        if "know_mag_" in nid or "/MAGNOLIA/" in blob:
-            out.add("MAGNOLIA")
+        if "know_hk_" in nid or "CLIENT_14" in blob:
+            out.add("CLIENT_14")
+        if "know_bn_" in nid or "CLIENT_1" in blob:
+            out.add("CLIENT_1")
+        if "know_gbf_" in nid or "CLIENT_13" in blob or "CLIENT_12" in blob:
+            out.add("CLIENT_13")
+        if "know_mag_" in nid or "/CLIENT_20/" in blob:
+            out.add("CLIENT_20")
     return out
 
 
@@ -85,12 +85,12 @@ def build_fixture_runtime(tmp: Path):
     for p in fix.glob("know_*.md"):
         shutil.copy(p, know / p.name)
 
-    corpus = know / "01-Work" / "ACME"
+    corpus = know / "01-Work" / "CLIENT_23"
     notes = {
-        "VIRTUCON": ("know_acme_mcp", "VIRTUCON Magnolia deployment WAF Tomcat MCP isolation note."),
-        "INITECH": ("know_bn_mcp", "INITECH OpenShift pipeline MCP isolation note."),
-        "NORTHWIND": ("know_northwind_mcp", "GB Foods Grafana health MCP isolation note."),
-        "MAGNOLIA": ("know_mag_shared_mcp", "Shared Magnolia CMS technology-domain patterns MCP note."),
+        "CLIENT_14": ("know_hk_mcp", "CLIENT_14 CLIENT_20 deployment WAF Tomcat MCP isolation note."),
+        "CLIENT_1": ("know_bn_mcp", "CLIENT_1 OpenShift pipeline MCP isolation note."),
+        "CLIENT_13": ("know_gbf_mcp", "GB Foods Grafana health MCP isolation note."),
+        "CLIENT_20": ("know_mag_shared_mcp", "Shared CLIENT_20 CMS technology-domain patterns MCP note."),
     }
     for client, (nid, body) in notes.items():
         d = corpus / client / "SHARED"
@@ -100,7 +100,7 @@ def build_fixture_runtime(tmp: Path):
 id: {nid}
 type: concept
 status: active
-organization: ACME
+organization: CLIENT_23
 client: {client}
 shared: true
 authority: observed
@@ -149,7 +149,25 @@ index:
     return HarnessMcpAdapter(rt), audit, mem
 
 
+def _ml_available() -> bool:
+    """El runtime de retrieval (numpy + lancedb) es opcional en el core."""
+    try:
+        import numpy  # noqa: F401
+        import lancedb  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
+    if not _ml_available():
+        print(
+            "SKIP  requiere runtime de retrieval (numpy + lancedb): "
+            "pip install -r requirements/retrieval.txt"
+        )
+        print("\nSUMMARY pass=0 fail=0")
+        return 0
     try:
         from adapters.mcp import INTEGRATION_VERSION
         from adapters.mcp.adapter import build_tool_specs
@@ -238,56 +256,56 @@ def main() -> int:
 
             hk_amb = adapter.dispatch(
                 "harness_context_resolve",
-                {"task": "Work on the VIRTUCON Magnolia deployment"},
+                {"task": "Work on the CLIENT_14 CLIENT_20 deployment"},
             )
             check(
-                "VIRTUCON+Magnolia may be ambiguous (semantic, not tool error)",
+                "CLIENT_14+CLIENT_20 may be ambiguous (semantic, not tool error)",
                 hk_amb.get("status") == "ok"
                 and ((hk_amb.get("data") or {}).get("certainty") in ("ambiguous", "resolved")),
                 str(hk_amb.get("data") or hk_amb.get("error")),
             )
             hk = adapter.dispatch(
                 "harness_context_resolve",
-                {"task": "Work on the VIRTUCON deployment WAF Tomcat"},
+                {"task": "Work on the CLIENT_14 deployment WAF Tomcat"},
             )
-            check("VIRTUCON context status ok", hk.get("status") == "ok", str(hk.get("error")))
+            check("CLIENT_14 context status ok", hk.get("status") == "ok", str(hk.get("error")))
             ctx = ((hk.get("data") or {}).get("context") or {})
             check(
-                "VIRTUCON client resolves",
-                str(field_val(ctx, "client") or "").upper() == "VIRTUCON",
+                "CLIENT_14 client resolves",
+                str(field_val(ctx, "client") or "").upper() == "CLIENT_14",
                 json.dumps(ctx)[:240],
             )
             hk_ex = adapter.dispatch(
                 "harness_context_resolve",
                 {
-                    "task": "Work on Magnolia deployment",
-                    "client": "VIRTUCON",
-                    "organization": "ACME",
+                    "task": "Work on CLIENT_20 deployment",
+                    "client": "CLIENT_14",
+                    "organization": "CLIENT_23",
                 },
             )
             check(
-                "explicit VIRTUCON overrides Magnolia NL",
+                "explicit CLIENT_14 overrides CLIENT_20 NL",
                 hk_ex.get("status") == "ok"
                 and str(field_val(((hk_ex.get("data") or {}).get("context") or {}), "client") or "").upper()
-                == "VIRTUCON",
+                == "CLIENT_14",
                 str(hk_ex.get("error")),
             )
             check(
-                "VIRTUCON org ACME when present",
-                field_val(ctx, "organization") in (None, "ACME")
-                or str(field_val(ctx, "organization")).upper() == "ACME",
+                "CLIENT_14 org CLIENT_23 when present",
+                field_val(ctx, "organization") in (None, "CLIENT_23")
+                or str(field_val(ctx, "organization")).upper() == "CLIENT_23",
                 str(field_val(ctx, "organization")),
             )
 
             bn = adapter.dispatch(
                 "harness_context_resolve",
-                {"task": "Work on INITECH OpenShift pipeline"},
+                {"task": "Work on CLIENT_1 OpenShift pipeline"},
             )
-            check("INITECH context status ok", bn.get("status") == "ok", str(bn.get("error")))
+            check("CLIENT_1 context status ok", bn.get("status") == "ok", str(bn.get("error")))
             bn_ctx = ((bn.get("data") or {}).get("context") or {})
             check(
-                "INITECH client resolves",
-                str(field_val(bn_ctx, "client") or "").upper() == "INITECH",
+                "CLIENT_1 client resolves",
+                str(field_val(bn_ctx, "client") or "").upper() == "CLIENT_1",
                 json.dumps(bn_ctx)[:240],
             )
 
@@ -309,16 +327,16 @@ def main() -> int:
             )
             unk_client = field_val(((unk.get("data") or {}).get("context") or {}), "client")
             check(
-                "unknown context does not invent VIRTUCON/INITECH",
-                str(unk_client or "").upper() not in ("VIRTUCON", "INITECH", "NORTHWIND"),
+                "unknown context does not invent CLIENT_14/CLIENT_1",
+                str(unk_client or "").upper() not in ("CLIENT_14", "CLIENT_1", "CLIENT_13"),
                 str(unk_client),
             )
 
             ret = adapter.dispatch(
                 "harness_retrieval_search",
                 {
-                    "query": "Magnolia deployment WAF Tomcat",
-                    "filters": {"client": "VIRTUCON"},
+                    "query": "CLIENT_20 deployment WAF Tomcat",
+                    "filters": {"client": "CLIENT_14"},
                     "top_k": 5,
                     "build_context": True,
                 },
@@ -327,31 +345,31 @@ def main() -> int:
             rdata = ret.get("data") or {}
             check(
                 "filters preserved",
-                (rdata.get("filters") or {}).get("client") == "VIRTUCON",
+                (rdata.get("filters") or {}).get("client") == "CLIENT_14",
                 str(rdata.get("filters")),
             )
             check("provenance survives", bool(rdata.get("provenance")))
             check("results list", isinstance(rdata.get("results"), list))
 
-            kg = adapter.dispatch("harness_knowledge_get", {"note_id": "know_acme_mcp"})
+            kg = adapter.dispatch("harness_knowledge_get", {"note_id": "know_hk_mcp"})
             check("knowledge.get ok", kg.get("status") == "ok", str(kg.get("error")))
             kgd = kg.get("data") or {}
             check("knowledge meta survives", bool(kgd.get("meta")))
             check(
                 "knowledge logical client",
-                (kgd.get("logical_identity") or {}).get("client") == "VIRTUCON",
+                (kgd.get("logical_identity") or {}).get("client") == "CLIENT_14",
                 str(kgd.get("logical_identity")),
             )
 
             for client, forbidden in (
-                ("VIRTUCON", "INITECH"),
-                ("INITECH", "VIRTUCON"),
-                ("NORTHWIND", "VIRTUCON"),
+                ("CLIENT_14", "CLIENT_1"),
+                ("CLIENT_1", "CLIENT_14"),
+                ("CLIENT_13", "CLIENT_14"),
             ):
                 r = adapter.dispatch(
                     "harness_retrieval_search",
                     {
-                        "query": "deployment pipeline isolation Magnolia OpenShift Grafana",
+                        "query": "deployment pipeline isolation CLIENT_20 OpenShift Grafana",
                         "filters": {"client": client},
                         "top_k": 10,
                     },
@@ -367,15 +385,15 @@ def main() -> int:
             mag = adapter.dispatch(
                 "harness_retrieval_search",
                 {
-                    "query": "Magnolia CMS technology-domain patterns",
-                    "filters": {"client": "MAGNOLIA"},
+                    "query": "CLIENT_20 CMS technology-domain patterns",
+                    "filters": {"client": "CLIENT_20"},
                     "top_k": 5,
                 },
             )
             mag_clients = _clients_in_results((mag.get("data") or {}).get("results") or [])
             check(
-                "MAGNOLIA domain distinguishable via filter",
-                mag.get("status") == "ok" and "VIRTUCON" not in mag_clients,
+                "CLIENT_20 domain distinguishable via filter",
+                mag.get("status") == "ok" and "CLIENT_14" not in mag_clients,
                 str(mag_clients),
             )
 
@@ -502,10 +520,10 @@ def main() -> int:
                 ),
             )
 
-            pl = adapter.dispatch("harness_projects_list", {"organization": "ACME"})
+            pl = adapter.dispatch("harness_projects_list", {"organization": "CLIENT_23"})
             check("projects.list ok", pl.get("status") == "ok", str(pl.get("error")))
             clients = (pl.get("data") or {}).get("clients") or []
-            check("projects includes VIRTUCON", "VIRTUCON" in clients)
+            check("projects includes CLIENT_14", "CLIENT_14" in clients)
 
             # 2.7C policy tools (check-only) + read-only tools still functional
             pe = adapter.dispatch("harness_policy_evaluate", {"action_type": "read_local_file"})

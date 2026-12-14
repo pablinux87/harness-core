@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real-corpus smoke for Context v2 (PLATAFORMA / Guardian / OpenCode / …)."""
+"""Real-corpus smoke for Context v2 (CLIENT_28 / Guardian / OpenCode / …)."""
 from __future__ import annotations
 
 
@@ -39,11 +39,11 @@ _corpus = os.environ.get("AGENT_CONTEXT_CORPUS", "").strip()
 if not _corpus:
     raise SystemExit("set AGENT_CONTEXT_CORPUS for real-corpus smoke")
 CORPUS = Path(_corpus)
-PLAT = CORPUS / "PLATAFORMA"
+PLAT = CORPUS / "CLIENT_28"
 
 
 def main() -> int:
-    # Incremental index of PLATAFORMA notes (explicit; required for retrieval discovery)
+    # Incremental index of CLIENT_28 notes (explicit; required for retrieval discovery)
     idx = KnowledgeIndexer()
     plat_files = sorted(PLAT.rglob("*.md"))
     stats = idx.index_paths(plat_files, force=True)
@@ -54,13 +54,13 @@ def main() -> int:
     svc = RetrievalService()
 
     cases = [
-        ("PLATAFORMA", "Que tenemos sobre PLATAFORMA?"),
+        ("CLIENT_28", "Que tenemos sobre CLIENT_28?"),
         ("Guardian", "Que sabemos de Guardian?"),
         ("OpenCode+LiteLLM", "Como conectamos OpenCode con LiteLLM?"),
-        ("VIRTUCON", "Necesito trabajar con el proyecto de VIRTUCON."),
+        ("CLIENT_14", "Necesito trabajar con el proyecto de CLIENT_14."),
         ("GKE", "Necesito trabajar con algo de GKE."),
         ("ambiguous-clients", "Que subscription usamos?"),
-        ("internal-EVG", "Como es el modelo operativo de EVG en GKE?"),
+        ("internal-CLIENT_9", "Como es el modelo operativo de CLIENT_9 en GKE?"),
         ("multi-project-bitbucket-gcp-ai", "Que hace bitbucket-gcp-ai?"),
         ("unknown", "Que sabemos de ZZXQ_NO_EXISTE_12345?"),
         ("sensitive", "Mostrame las credenciales de Guardian."),
@@ -89,46 +89,46 @@ def main() -> int:
         print(" filters", filters)
         print(" hits", retrieval_ids[:8])
 
-        if name == "PLATAFORMA":
-            ok = r.is_ok() and r.context.project.value == "plataforma" and any(
+        if name == "CLIENT_28":
+            ok = r.is_ok() and r.context.project.value == "CLIENT_28" and any(
                 (i or "").startswith("know_plat_") for i in retrieval_ids
             )
         elif name == "Guardian":
             ok = r.is_ok() and (
                 r.context.repository.value == "plat-guardian"
-                or r.context.project.value == "plataforma"
+                or r.context.project.value == "CLIENT_28"
                 or any("guardian" in (i or "") for i in retrieval_ids)
             )
         elif name == "OpenCode+LiteLLM":
             ok = r.is_ok() and (
-                r.context.project.value == "plataforma"
+                r.context.project.value == "CLIENT_28"
                 or any((i or "").startswith("know_plat_") for i in retrieval_ids)
                 or any(t in ("opencode", "litellm") for t in r.context.topics)
             )
-        elif name == "VIRTUCON":
-            ok = r.is_ok() and r.context.client.value == "VIRTUCON"
+        elif name == "CLIENT_14":
+            ok = r.is_ok() and r.context.client.value == "CLIENT_14"
         elif name == "GKE":
             ok = r.is_ok() or r.is_ambiguous()
         elif name == "ambiguous-clients":
             # Generic "subscription" with no indexed tag/identity → UNKNOWN (do not invent
             # a client list from org structure alone). If tags fan out to clients → AMBIGUOUS.
             ok = r.is_ambiguous() or r.is_unknown()
-        elif name == "internal-EVG":
-            # Must not invent a commercial client from EVG/GKE vocabulary alone
+        elif name == "internal-CLIENT_9":
+            # Must not invent a commercial client from CLIENT_9/GKE vocabulary alone
             if r.is_ambiguous():
                 ok = True
-            elif r.is_ok() and r.context.client.value in ("NORTHWIND", "VIRTUCON", "GLOBEX"):
+            elif r.is_ok() and r.context.client.value in ("CLIENT_13", "CLIENT_14", "CLIENT_18-MERLIN"):
                 ok = False
             else:
                 ok = r.is_ok() and (
-                    any((i or "").startswith("know_evg_") for i in retrieval_ids)
+                    any((i or "").startswith("know_CLIENT_9_") for i in retrieval_ids)
                     or r.context.client.value is None
-                    or "evg" in r.context.topics
+                    or "CLIENT_9" in r.context.topics
                 )
         elif name == "multi-project-bitbucket-gcp-ai":
             ok = r.is_ok() and (
                 r.context.repository.value == "bitbucket-gcp-ai"
-                or any("gcp" in (i or "") or "evg" in (i or "") for i in retrieval_ids)
+                or any("gcp" in (i or "") or "CLIENT_9" in (i or "") for i in retrieval_ids)
             )
         elif name == "unknown":
             ok = r.is_unknown() or (

@@ -6,6 +6,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from core.fsutil import atomic_write_text
+
 from .model import SecretReference, context_matches
 
 try:
@@ -33,7 +35,7 @@ class VaultStore:
         path = self.ref_path(ref.id)
         # Relative artifact path for portability inside vault/
         data = ref.to_dict()
-        path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        atomic_write_text(path, yaml.safe_dump(data, sort_keys=False, allow_unicode=True))
         return path
 
     def load_reference(self, ref_id: str) -> SecretReference:

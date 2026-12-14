@@ -7,7 +7,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any
 
-from .model import ContextField, ResolvedContext, set_field
+from .model import ResolvedContext, set_field
 
 
 @dataclass

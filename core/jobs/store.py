@@ -3,14 +3,14 @@
 
 from __future__ import annotations
 
-import os
+
 from pathlib import Path
 from typing import Any
 
 from .model import JobDefinition
 
 _SCRIPTS = Path(__file__).resolve().parents[1]
-import sys
+
 
 from core.harness_paths import require_agent_root  # noqa: E402
 
@@ -18,10 +18,6 @@ try:
     import yaml  # type: ignore
 except ImportError:  # pragma: no cover
     yaml = None
-
-
-def _agent_root() -> Path:
-    return require_agent_root()
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -35,7 +31,7 @@ def _load_yaml(path: Path) -> dict[str, Any]:
 
 class JobStore:
     def __init__(self, agent_root: Path | None = None) -> None:
-        self.agent_root = (agent_root or _agent_root()).resolve()
+        self.agent_root = (agent_root or require_agent_root()).resolve()
         self.config_path = self.agent_root / "config" / "jobs.yaml"
         self.config = _load_yaml(self.config_path) if self.config_path.is_file() else {}
         rel = str(self.config.get("definitions_dir") or "config/jobs")

@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# Phase 2.10 backup.v1 unit tests (WSL/bash)
+# Shim (RULES §5): unittest discover de core/backup/tests.
 set -euo pipefail
-export PATH="/usr/bin:/bin:${HOME}/.local/bin:${PATH:-}"
-# shellcheck source=../../harness_env.sh
-_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-_SCRIPTS="$(cd "${_HERE}/../.." && pwd)"
-# shellcheck source=../../harness_env.sh
-source "${_SCRIPTS}/harness_env.sh"
+_h="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${_h}/../../harness_env.sh"
 export PYTHONPATH="${AGENT_ROOT}:${PYTHONPATH:-}"
-exec "${AGENT_PYTHON}" -m unittest discover -s "${AGENT_ROOT}/core/backup/tests" -p 'test_*.py' -v
+exec "${AGENT_PYTHON}" -u -m unittest discover -s "${_h}" -p 'test_*.py' -v

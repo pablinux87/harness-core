@@ -142,12 +142,12 @@ Propose memory candidates with write policy (no transcript dump; secrets denied)
 - Never log or return secret values, tokens, private keys, or decrypted vault material
 - Audit JSONL scrubber redacts obvious assignment shapes
 - Sensitive source ≠ secret value policy unchanged
-- No ACME mutation; no production index rebuild by the runtime
+- No CLIENT_23 mutation; no production index rebuild by the runtime
 - Action Gateway does not execute shell/deploy/push
 
 ## Portability
 
-Runtime code must not hard-code `D:\ACME`, usernames, or machine names. Paths come from `AGENT_*` env / `config/paths.yaml` / `load_retrieval_config()`.
+Runtime code must not hard-code `D:\CLIENT_23`, usernames, or machine names. Paths come from `AGENT_*` env / `config/paths.yaml` / `load_retrieval_config()`.
 
 ## Errors
 

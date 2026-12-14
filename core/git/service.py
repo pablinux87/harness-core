@@ -3,8 +3,8 @@
 
 from __future__ import annotations
 
-import os
-import time
+
+
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +21,7 @@ from .runner import GitError, run_git
 from .secrets_guard import scan_paths
 
 _SCRIPTS = Path(__file__).resolve().parents[1]
-import sys
+
 
 from core.harness_paths import require_agent_root  # noqa: E402
 
@@ -31,12 +31,8 @@ except ImportError:  # pragma: no cover
     yaml = None
 
 
-def _agent_root() -> Path:
-    return require_agent_root()
-
-
 def _load_git_cfg() -> dict[str, Any]:
-    path = _agent_root() / "config" / "git.yaml"
+    path = require_agent_root() / "config" / "git.yaml"
     if yaml is None or not path.is_file():
         return {}
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
@@ -52,7 +48,7 @@ class GitService:
         audit: RuntimeAudit | None = None,
     ) -> None:
         self.cfg = _load_git_cfg()
-        audit_path = _agent_root() / str(self.cfg.get("audit_path") or "logs/git/audit.jsonl")
+        audit_path = require_agent_root() / str(self.cfg.get("audit_path") or "logs/git/audit.jsonl")
         self.audit = audit or RuntimeAudit(audit_path)
         self.policy = policy or PolicyEngine()
         self.gateway = gateway or ActionGateway(

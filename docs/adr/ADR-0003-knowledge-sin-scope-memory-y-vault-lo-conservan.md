@@ -42,7 +42,7 @@ los tres puntos donde existía.
    (`additionalProperties: false`, así que pasarlo ahora es un error explícito y no un no-op
    silencioso).
 3. La carpeta `knowledge/02-Personal/` **se elimina** del repo. Sus 4 notas se movieron a
-   `01-Work/ACME/SHARED/` con `shared: true`: eran reglas transversales de operación, no
+   `01-Work/CLIENT_23/SHARED/` con `shared: true`: eran reglas transversales de operación, no
    notas personales.
 
 La ubicación de una nota nueva se decide **solo por jerarquía**:
@@ -97,11 +97,11 @@ nunca de una etiqueta suelta.*
 
 > **Los dos primeros puntos ya no rigen (2026-10-16).** Se conservan acá como registro de lo que
 > se creía entonces, no como estado vigente: la frontera de confianza es `LOCAL / EXTERNAL` (sin
-> el guard de auto-ingesta de `D:\ACME`, que se retiró) y `scope: PERSONAL` de Memory se
+> el guard de auto-ingesta de `D:\CLIENT_23`, que se retiró) y `scope: PERSONAL` de Memory se
 > migró a `OPERATOR` (16 registros). El estado vigente está en ADR-0004.
 
 - ~~**PERSONAL / WORK / EXTERNAL sigue existiendo** como frontera de confianza:
-  `config/trust-boundaries.yaml`, RULES §4, y el bloqueo de auto-ingesta de `D:\ACME`.
+  `config/trust-boundaries.yaml`, RULES §4, y el bloqueo de auto-ingesta de `D:\CLIENT_23`.
   Que una nota de Knowledge no pueda ser "personal" no significa que el harness no distinga
   territorios.~~ → **RULES §4 es `LOCAL / EXTERNAL`; el guard se retiró (ADR-0004).**
 - ~~**`scope: PERSONAL` en Memory sigue siendo válido** para las 11 notas que sí son de la persona

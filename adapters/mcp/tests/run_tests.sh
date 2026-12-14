@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-set -euo pipefail
-export PATH="/usr/bin:/bin:${HOME}/.local/bin:${PATH:-}"
-ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
-export AGENT_ROOT="${AGENT_ROOT:-$ROOT}"
-# shellcheck source=../../harness_env.sh
-source "${AGENT_ROOT}/core/harness_env.sh"
-export PYTHONPATH="${AGENT_ROOT}:${PYTHONPATH:-}"
-PY="${AGENT_PYTHON}"
-exec "$PY" "$(dirname "$0")/test_mcp_adapter.py"
+# Shim (RULES §5): la logica vive en adapters/mcp/tests/test_mcp_adapter.py.
+set -uo pipefail
+_h="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${AGENT_ROOT:-$(cd "${_h}/../../.." && pwd)}/core/harness_env.sh"
+exec "${AGENT_PYTHON:-python3}" -u "${_h}/test_mcp_adapter.py"

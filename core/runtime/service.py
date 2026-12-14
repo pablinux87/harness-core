@@ -8,6 +8,7 @@ Phase 2.7C: policy / action-check / approvals / session lifecycle (no autonomy e
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sys
 from pathlib import Path
@@ -21,6 +22,15 @@ from .memory_gate import MemoryCandidateService, MemoryWritePolicy
 from .policy import ActionRequest, PolicyEngine
 from .sessions import SessionStore
 from core.memory.memory_lib import MemoryValidationError
+from core.harness_paths import require_agent_root
+
+log = logging.getLogger(__name__)
+
+
+def _trace(op: str, exc: BaseException) -> None:
+    """El audit guarda sólo el tipo de error; el traceback va al log de debug."""
+    log.debug("%s: %s", op, exc, exc_info=True)
+
 
 VERSION = "runtime.v1"
 
@@ -75,12 +85,6 @@ CAPABILITIES = {
     "jobs": True,  # jobs.v0 manual runner (Phase 2.8.1)
     "job_scheduler": False,  # no periodic/daemon scheduler yet
 }
-
-
-def _agent_root() -> Path:
-    from core.harness_paths import require_agent_root
-
-    return require_agent_root()
 
 
 def _import_context_stack() -> dict[str, Any]:
@@ -139,7 +143,7 @@ class HarnessRuntime:
             os.environ["AGENT_KNOWLEDGE_ROOT"] = str(knowledge_root)
         if index_root is not None:
             os.environ["AGENT_INDEX_ROOT"] = str(index_root)
-        os.environ.setdefault("AGENT_ROOT", str(_agent_root()))
+        os.environ.setdefault("AGENT_ROOT", str(require_agent_root()))
 
         from core.retrieval.config import load_retrieval_config  # noqa: WPS433
 
@@ -159,7 +163,7 @@ class HarnessRuntime:
         self._memory = MemoryStore(root=memory_root)
 
         self._sessions = SessionStore()
-        default_audit = _agent_root() / "logs" / "runtime" / "runtime-audit.jsonl"
+        default_audit = require_agent_root() / "logs" / "runtime" / "runtime-audit.jsonl"
         self._audit = RuntimeAudit(audit_path if audit_path is not None else default_audit)
 
         # Phase 2.7C — policy / gateway / approvals / memory write gate
@@ -237,7 +241,7 @@ class HarnessRuntime:
             from core.vault.service import VaultService
 
             self._vault = VaultService(
-                VaultPaths(_agent_root()),
+                VaultPaths(require_agent_root()),
                 policy=self._policy,
                 gateway=self._gateway,
                 audit=self._audit,
@@ -372,6 +376,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "context resolution failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     # --- Candidate Discovery / Operational Scope / session hints (2.7) -------
@@ -413,6 +418,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "candidate discovery failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def operational_scope(
@@ -448,6 +454,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "operational scope failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def context_hints(
@@ -512,6 +519,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "context hints failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def retrieve(
@@ -536,7 +544,7 @@ class HarnessRuntime:
         # `filters` explícitos del llamador: duros, por igualdad estricta.
         # El contexto resuelto y los hints de sesión NO filtran: reordenan
         # (`boost`). Filtrar por cliente dejaba fuera toda nota que no lo
-        # declara —incluido el conocimiento de plataforma— y la búsqueda volvía
+        # declara —incluido el conocimiento de CLIENT_28— y la búsqueda volvía
         # con notas del cliente pero irrelevantes, o vacía y leída como
         # "no hay evidencia" (ADR-0004).
         use_filters = dict(filters or {})
@@ -623,9 +631,22 @@ class HarnessRuntime:
             }
             self._audit_op(op, sid, cid, "ok", result_count=len(raw.get("results") or []))
             return _ok(op, data, session_id=sid, correlation_id=cid)
+        except (ImportError, ModuleNotFoundError):
+            # Sin el runtime de retrieval (numpy/lancedb) el harness sigue andando:
+            # knowledge, memoria, vault y backup no dependen de esto. El error tiene
+            # que decir qué instalar, no "internal_error" a secas.
+            fault = RuntimeFault(
+                RuntimeErrorCode.RETRIEVAL_UNAVAILABLE,
+                "el runtime de retrieval no está instalado: "
+                "pip install -r requirements/retrieval.txt (no hace falta para escribir "
+                "knowledge, memoria, vault ni backup)",
+            )
+            self._audit_op(op, sid, cid, "error", fault.code.value, note="retrieval_unavailable")
+            return _err(op, fault, session_id=sid, correlation_id=cid)
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "retrieval failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def memory_search(
@@ -673,6 +694,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "memory search failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def memory_get(self, memory_id: str, *, session_id: str | None = None) -> dict[str, Any]:
@@ -749,6 +771,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "knowledge get failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def knowledge_search(
@@ -815,7 +838,7 @@ class HarnessRuntime:
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
         # Guard de identidad (ADR-0002): no estampar organization/client que no estén
-        # en el registro. El caso que lo motivó (2026-10-07): `client: ACME`
+        # en el registro. El caso que lo motivó (2026-10-07): `client: CLIENT_23`
         # —que es la ORGANIZACIÓN, nunca un cliente— quedaba escrito tal cual y recién
         # lo cazaba el validador después. Acá se descarta el campo no reconocido y, si
         # se cae el cliente, se baja la jerarquía a Inbox en vez de dejar media
@@ -1025,9 +1048,12 @@ class HarnessRuntime:
             if not revisar_val:
                 import datetime as _dt
 
-                base = today
+                # `today` es un ISO string (date.today().isoformat()): pasarlo directo a
+                # due_for() reventaba con TypeError (str + timedelta) y el except de afuera
+                # lo tragaba en silencio → revisar_despues_de nunca se derivaba.
+                base = _dt.date.today()
                 try:
-                    base = _dt.date.fromisoformat(str(created_val))
+                    base = _dt.date.fromisoformat(str(created_val)[:10])
                 except ValueError:
                     pass
                 revisar_val = due_for(nid, type_val, base).isoformat()
@@ -1177,6 +1203,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "projects list failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     # --------------------------------------------------------- Phase 2.7C API
@@ -1230,6 +1257,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "action check failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def authorization_grant(
@@ -1501,6 +1529,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "memory candidate failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def memory_confirm(
@@ -1631,6 +1660,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, "memory confirm failed")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     # --------------------------------------------------------------- helpers
@@ -1707,6 +1737,7 @@ class HarnessRuntime:
         except Exception as e:  # noqa: BLE001
             fault = RuntimeFault(RuntimeErrorCode.INTERNAL_ERROR, f"vault import failed: {type(e).__name__}")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     def vault_reference_search(
@@ -1790,6 +1821,7 @@ class HarnessRuntime:
             code = RuntimeErrorCode.POLICY_BLOCKED if "not authorized" in msg or "mismatch" in msg else RuntimeErrorCode.INTERNAL_ERROR
             fault = RuntimeFault(code, f"vault retrieve failed: {type(e).__name__}")
             self._audit_op(op, sid, cid, "error", fault.code.value, note=type(e).__name__)
+            _trace(op, e)
             return _err(op, fault, session_id=sid, correlation_id=cid)
 
     # --------------------------------------------------------- Phase 2.9 Git

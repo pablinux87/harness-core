@@ -95,6 +95,12 @@ def load_target(env: dict[str, str], args: argparse.Namespace) -> tuple[str, dic
     url = env.get(args.url_var, "")
     if not url:
         raise SystemExit(f"mcp-bridge: {args.url_var} is not set")
+    if args.slug:
+        parts = urllib.parse.urlsplit(url)
+        base = parts.path.rsplit("/mcp/", 1)[0].rstrip("/")
+        url = urllib.parse.urlunsplit(
+            (parts.scheme, parts.netloc, f"{base}/mcp/{args.slug}", parts.query, parts.fragment)
+        )
 
     headers: dict[str, str] = {}
     raw_headers = env.get(args.headers_var or "")
@@ -182,6 +188,7 @@ def send(obj: dict) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url-var", default="MCP_URL")
+    ap.add_argument("--slug", default="", help="hub MCP slug; rewrites the /mcp/<slug> path of the URL")
     ap.add_argument("--auth-var", default="MCP_AUTH")
     ap.add_argument("--headers-var", default="MCP_HEADERS")
     ap.add_argument("--refresh-var", default="")

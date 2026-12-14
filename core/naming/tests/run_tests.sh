@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# core/naming tests (WSL/bash) — sintéticos + invariante del Knowledge real (solo lectura)
+# Shim (RULES §5): tests en core/naming/tests (naming + ttl).
 set -euo pipefail
-export PATH="/usr/bin:/bin:${HOME}/.local/bin:${PATH:-}"
-_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-_SCRIPTS="$(cd "${_HERE}/../.." && pwd)"
-# shellcheck source=../../harness_env.sh
-source "${_SCRIPTS}/harness_env.sh"
+_h="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${_h}/../../harness_env.sh"
 export PYTHONPATH="${AGENT_ROOT}:${PYTHONPATH:-}"
-"${AGENT_PYTHON}" "${AGENT_ROOT}/core/naming/tests/test_naming.py"
-"${AGENT_PYTHON}" "${AGENT_ROOT}/core/naming/tests/test_ttl.py"
+exec "${AGENT_PYTHON}" "${AGENT_ROOT}/core/run_tests.py" "${_h}/test_naming.py" "${_h}/test_ttl.py"

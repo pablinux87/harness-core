@@ -48,7 +48,7 @@ KNOWN_META = {
     "cloud_subscription_ref",
 }
 
-# Nombres que usa `plat-knowledge-base` (el KB de plataforma del equipo) para los
+# Nombres que usa `CLIENT_36` (el KB de CLIENT_28 del equipo) para los
 # mismos campos. Se normalizan al leer: el índice tiene un solo vocabulario y el
 # frontmatter del repo del equipo se indexa tal como está, sin reescribirlo.
 META_ALIASES = {

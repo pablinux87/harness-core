@@ -54,7 +54,7 @@ scoping:
     repository: 0.5
     organization: 0.25
     tags: 0.3
-  global_bonus: 0.4    # nota sin cliente = conocimiento de plataforma
+  global_bonus: 0.4    # nota sin cliente = conocimiento de CLIENT_28
   overfetch: 4         # pool = top_k * overfetch antes de reordenar
   max_fetch: 240
 
@@ -112,7 +112,7 @@ backends:
 
 auto_ingest:
   full_knowledge_vault: false
-  ACME: false
+  CLIENT_23: false
 
 notes:
   - "Markdown under knowledge_root is Source of Truth."

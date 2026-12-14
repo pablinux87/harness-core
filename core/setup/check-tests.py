@@ -39,6 +39,9 @@ from pathlib import Path
 
 AGENT_ROOT = Path(__file__).resolve().parents[2]
 GATE_REL = "adapters/mcp/tests/run_regression_battery.sh"
+# La lógica de la batería vive en Python (RULES §5); el .sh es shim. Se leen ambos.
+GATE_PY = "adapters/mcp/tests/run_regression_battery.py"
+_PY_RUN_RE = re.compile(r'^(run|run_optional|run_pytest|run_optional_pytest)\("([^"]+)"')
 
 # Un test fuera del gate se justifica acá, con el motivo escrito. La lista está vacía a
 # propósito: hoy **todos** los tests del repo entran al gate, y una excepción tiene que
@@ -98,7 +101,26 @@ def gate_entries(gate_text: str) -> tuple[set[str], set[str], set[str]]:
 
     for line in _code_lines(gate_text):
         line = line.strip()
-        if line.startswith("run_optional_pytest "):
+        m = _PY_RUN_RE.match(line)
+        if m:
+            kind, entry = m.group(1), m.group(2)
+            if "/" not in entry or "$" in entry or "\\" in entry:
+                continue
+            if kind == "run_optional":
+                optional.add(entry); plain.add(entry)
+            elif kind == "run_optional_pytest":
+                optional.add(entry); via_pytest.add(entry)
+            elif kind == "run_pytest":
+                via_pytest.add(entry)
+            else:
+                plain.add(entry)
+            continue
+        if line.startswith("run_optional "):
+            entry = _entry(line.split(None, 1)[1])
+            if entry:
+                optional.add(entry)
+                plain.add(entry)
+        elif line.startswith("run_optional_pytest "):
             entry = _entry(line.split(None, 1)[1])
             if entry:
                 optional.add(entry); via_pytest.add(entry)
@@ -123,13 +145,25 @@ def is_pytest_style(path: Path) -> bool:
 
 def check_all(root: Path) -> list[tuple[str, str, str]]:
     """(severidad, ruta relativa, detalle) — vacío si todo está en orden."""
-    gate = root / GATE_REL
-    try:
-        gate_text = gate.read_text(encoding="utf-8", errors="replace")
-    except OSError:
+    gate_texts = []
+    for rel in (GATE_PY, GATE_REL):
+        gp = root / rel
+        if gp.is_file():
+            try:
+                gate_texts.append(gp.read_text(encoding="utf-8", errors="replace"))
+            except OSError:
+                pass
+    if not gate_texts:
         return [("ERROR", GATE_REL, "no se puede leer la batería: el gate no es verificable")]
 
-    plain, via_pytest, optional = gate_entries(gate_text)
+    plain: set[str] = set()
+    via_pytest: set[str] = set()
+    optional: set[str] = set()
+    for gate_text in gate_texts:
+        _p, _v, _o = gate_entries(gate_text)
+        plain |= _p
+        via_pytest |= _v
+        optional |= _o
     findings: list[tuple[str, str, str]] = []
 
     # Dirección inversa: todo path que el gate nombra tiene que existir.

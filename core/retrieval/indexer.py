@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
-import numpy as np
+
 
 from .chunking import Chunk, chunk_note
 from .config import load_retrieval_config
@@ -67,7 +67,7 @@ class KnowledgeIndexer:
                 "knowledge root not configured (set AGENT_KNOWLEDGE_ROOT or pass knowledge_root=)"
             )
         self.knowledge_root = Path(kr).resolve()
-        # Raíces espejadas de solo lectura (KB de plataforma del equipo). Mismo
+        # Raíces espejadas de solo lectura (KB de CLIENT_28 del equipo). Mismo
         # índice, misma búsqueda: una nota del equipo y una nuestra compiten por
         # relevancia, no viven en dos sistemas que haya que consultar por separado.
         self.extra_roots = _parse_extra_roots(os.environ.get("AGENT_KNOWLEDGE_EXTRA_ROOTS", ""))

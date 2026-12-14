@@ -1,0 +1,6 @@
+# skills-projects — mapa cliente → workspace (ejemplo)
+# Cada línea: <CLIENTE><TAB><workspace>
+#   - CLIENTE   = carpeta en skills-projects/<CLIENTE>/
+#   - workspace = ruta del mini-harness de ese cliente
+ACME	/srv/acme
+GLOBEX	/srv/globex

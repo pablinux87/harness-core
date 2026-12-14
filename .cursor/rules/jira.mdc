@@ -1,31 +1,15 @@
 ---
 description: >-
-  Writes a Jira ACME (INT0048) — create, comment, edit, transition.
+  Writes a Jira CLIENT_23 (INT0048) — create, comment, edit, transition.
   STOP: borrador + OK del operador antes de cualquier write.
 alwaysApply: false
 ---
 
 # Jira — Platform Engineering (writes)
 
-Al tocar issues DevOps / ops en Jira ACME:
+La regla vive en la skill `jira-platform-engineering` (fuente única): cargala antes de
+cualquier write a Jira (create, comment, edit, transition). El STOP de borrador + OK
+del operador para toda escritura visible, el projectKey `INT0048` y el detalle de los
+campos están ahí.
 
-0. **STOP — borrador + OK del operador antes de CUALQUIER write visible:**
-   - `createJiraIssue`
-   - `addOrEditJiraIssueComment`
-   - `editJiraIssue` (descripción / campos que ve el reporter)
-   - `transitionJiraIssue` (salvo pedido explícito de cerrar/transicionar en ese turno)
-
-   Mostrar el texto en el chat. «Hacé la tarea», «actualizá el tk», «cerrá el ciclo»
-   **no** autorizan publicar. Excepción: «sin borrador» / «directo sin aprobar».
-
-1. **`projectKey` = `INT0048`**. Tipo **`Solicitud DevOps`**. Assignee = usuario actual.
-2. **No** usar `ES*` como `projectKey`. Tag de cliente en el título.
-3. **Siempre** al crear: `additional_fields` PlatformCatalog=`Infraestructura` (`15622`);
-   Proyecto según skill (GB Foods → `ACME-España`/`12663`; default `Customer`/`15537`).
-4. **Environment** → no setear salvo pedido explícito.
-5. **Título:** `[DevOps][<SIGLA> <EScode>] <mini resumen humano>`.
-6. **Descripción:** `RESUMEN:` = voz del operador (humano); el resto = voz agente (estructurado). Sin paths locales/harness.
-7. **No** cerrar a Resuelta al crear salvo que lo pidan.
-
-Skill SoT: `jira-platform-engineering`.
-Memory: no comentar/editar Jira sin OK explícito (preferencia confirmada del operador).
+Este archivo es un puntero: no duplica.

@@ -257,7 +257,7 @@ External DBs/APIs/cloud are explicit integrations, not prerequisites for the har
 | Backup (`backup.v1`) / audit sink (JSONL) | **Implemented (Phase 2.10 / 2.7A)** — full audit reconstruction not implemented |
 | Controlled Knowledge pilot ingest | **Synthetic pilot complete (Phase 2.5.2)** — `tests/knowledge-pilot/`; real vault/client trees still not ingested |
 | Context resolution / scoped retrieval | **Implemented (Phase 2.5.3)** — deterministic; see `RETRIEVAL.md` → *Context resolution* |
-| Workspace ingestion engine (VIRTUCON etc.) | **Not implemented** — ver `docs/ROADMAP.md` |
+| Workspace ingestion engine (CLIENT_14 etc.) | **Not implemented** — ver `docs/ROADMAP.md` |
 | Graph retrieval / advanced rerank | **Not implemented** — ver `docs/ROADMAP.md` |
 
 ---

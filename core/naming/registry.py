@@ -34,8 +34,8 @@ ORG_LEVEL_SENTINELS = {ORG_LEVEL.upper(), "SHARED"}
 def normalize(value) -> str:
     """Forma comparable de un slug: sin acentos, minúsculas, solo [a-z0-9].
 
-    `NORTHWIND`, `GB-FOODS` y `NORTHWIND` colapsan a `northwind_note`.
-    Ojo: NO colapsa `MIXER-PACK` vs `MIXERANDPACK` (por eso existen los aliases).
+    `CLIENT_13`, `CLIENT_40` y `CLIENT_12` colapsan a `CLIENT_12`.
+    Ojo: NO colapsa `CLIENT_22` vs `MIXERANDPACK` (por eso existen los aliases).
     """
     if value is None:
         return ""
@@ -71,14 +71,14 @@ class Registry:
         return bool(value) and str(value).strip().upper() in ORG_LEVEL_SENTINELS
 
     def is_org_scoped(self, value) -> bool:
-        """Área interna con nombre propio (VEHEMENT, PLATAFORMA, ...) — distinta del
+        """Área interna con nombre propio (CLIENT_8, CLIENT_28, ...) — distinta del
         marcador genérico `_org`."""
         return bool(value) and value in self.org_scoped_areas
 
     def resolve_client(self, value) -> Optional[str]:
         """Devuelve el client canónico, o None si no es un cliente registrado.
 
-        Las áreas internas (VEHEMENT, PLATAFORMA, ...) NO son clientes → None.
+        Las áreas internas (CLIENT_8, CLIENT_28, ...) NO son clientes → None.
         El marcador de nivel organización (`_org`) tampoco → None.
         """
         if not value:
@@ -120,7 +120,7 @@ class Registry:
     def org_area_bucket(self, work_segment: str) -> Optional[str]:
         """Segmento de nivel-1 de WORK → bucket de Knowledge, si es área interna.
 
-        `PLATAFORMA` → `_org/plataforma`; `ACME` (contenedor de la org) → `_org`.
+        `CLIENT_28` → `_org/CLIENT_28`; `CLIENT_23` (contenedor de la org) → `_org`.
         """
         spec = self.org_scoped_areas.get(work_segment)
         if not spec:
