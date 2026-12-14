@@ -9,6 +9,26 @@ Todos los comandos se corren **dentro de WSL/Linux**, nunca desde PowerShell.
 ## 1. Clonar
 
 ```bash
+git clone https://github.com/operator/harness-core.git
+cd harness-core
+```
+
+### Atajo: todo en un comando
+
+```bash
+python3 tools/bootstrap.py                  # mínimo (~10 MB)
+python3 tools/bootstrap.py --retrieval      # + búsqueda semántica (~1.7 GB)
+python3 tools/bootstrap.py --check          # verificar qué falta
+```
+
+Hace los pasos 2 a 6 (runtime, dependencias, estructura, identidad, doctor) y es
+idempotente: si algo ya está, lo saltea. Con `--dry-run` muestra qué haría.
+
+Los pasos de abajo son el mismo camino, a mano, para entender qué toca cada uno.
+
+
+
+```bash
 git clone <url-de-este-repo> ~/harness-devops
 cd ~/harness-devops
 ```
