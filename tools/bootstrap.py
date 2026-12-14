@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -84,11 +85,26 @@ def tiene_modulo(py: Path, modulo: str) -> bool:
     return r.returncode == 0
 
 
+_sin_venv = False
+
+
+def _reparar_pip(py: Path) -> bool:
+    """Un venv a medio crear (sin pip) es común si se cortó una instalación."""
+    if tiene_modulo(py, "pip"):
+        return True
+    subprocess.run([str(py), "-m", "ensurepip", "--upgrade"], capture_output=True)
+    return tiene_modulo(py, "pip")
+
+
 def paso_venv(runtime: Path, *, dry: bool) -> tuple[Path, bool]:
+    global _sin_venv
     py = venv_python(runtime)
     if py.is_file():
-        ok(f"runtime ya existe: {py.parent.parent}")
-        return py, True
+        if dry or _reparar_pip(py):
+            ok(f"runtime ya existe: {py.parent.parent}")
+            return py, True
+        aviso("el runtime existe pero no tiene pip: se recrea")
+        shutil.rmtree(runtime / "venv", ignore_errors=True)
     if dry:
         info(f"[dry-run] crearía el venv en {runtime/'venv'}")
         return py, True
@@ -105,10 +121,21 @@ def paso_venv(runtime: Path, *, dry: bool) -> tuple[Path, bool]:
             return py, False
 
     py = venv_python(runtime)
+    if not py.is_file() and not _sin_venv:
+        # Debian/Ubuntu sin python3-venv: se prueba virtualenv antes de rendirse
+        info("venv no disponible; probando virtualenv")
+        rv = subprocess.run([sys.executable, "-m", "virtualenv", str(runtime / "venv")],
+                            capture_output=True, text=True)
+        if rv.returncode == 0:
+            py = venv_python(runtime)
+        else:
+            fallo("falta el módulo venv del sistema. Debian/Ubuntu:")
+            print("      sudo apt install python3-venv   (o python3.12-venv)")
+            print("      después volvé a correr este script")
+            return py, False
+
     # el venv puede nacer sin pip (Debian/Ubuntu sin python3-venv completo)
-    if not tiene_modulo(py, "pip"):
-        subprocess.run([str(py), "-m", "ensurepip", "--upgrade"], capture_output=True)
-    if not tiene_modulo(py, "pip"):
+    if not _reparar_pip(py):
         fallo("el runtime no tiene pip. En Debian/Ubuntu: sudo apt install python3-venv")
         return py, False
 

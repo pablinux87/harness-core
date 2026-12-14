@@ -6,6 +6,17 @@ necesita permisos de root salvo la instalación de paquetes.
 
 Todos los comandos se corren **dentro de WSL/Linux**, nunca desde PowerShell.
 
+## 0. Requisitos del sistema
+
+Python 3.10 o superior. En Debian/Ubuntu el módulo `venv` viene aparte:
+
+```bash
+sudo apt install python3-venv        # Debian 12/13: python3.12-venv
+```
+
+En Windows nativo y en macOS alcanza con el Python oficial; no hace falta nada más.
+Si falta `venv`, `tools/bootstrap.py` lo detecta antes de empezar y te dice qué instalar.
+
 ## 1. Clonar
 
 ```bash
