@@ -65,6 +65,11 @@ def main() -> int:
     print(f"backend: {age_crypto.backend()}")
     age = _binary_age()
 
+    if age_crypto.backend() == "binary" and not age:
+        skip("backend de cifrado", "ni pyrage ni age disponibles en esta máquina")
+        print(f"\nSUMMARY pass={PASS} fail={FAIL} skip={SKIP}")
+        return 0
+
     with tempfile.TemporaryDirectory(prefix="agebe_") as tmp:
         root = Path(tmp)
         ident = root / "identity.txt"
@@ -108,7 +113,7 @@ def main() -> int:
             plain = root / "plain.txt"
             plain.write_bytes(secret)
             art2 = root / "from_age.age"
-            proc = subprocess.run([age, "-r", recipient, "-o", str(art2), str(plain)],
+            proc = subprocess.run([age, "-R", recipient, "-o", str(art2), str(plain)],
                                   capture_output=True, check=False)
             if proc.returncode == 0:
                 check("backend descifra un artifact del binario age",
