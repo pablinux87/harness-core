@@ -65,7 +65,25 @@ DRY_RUN_MATRIX = [
 ]
 
 
+def _ml_available() -> bool:
+    """El runtime de retrieval (numpy + lancedb) es opcional en el core."""
+    try:
+        import numpy  # noqa: F401
+        import lancedb  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
+    if not _ml_available():
+        print(
+            "SKIP  requiere runtime de retrieval (numpy + lancedb): "
+            "pip install -r requirements/retrieval.txt"
+        )
+        print("\nSUMMARY pass=0 fail=0")
+        return 0
     try:
         from core.runtime.policy import ActionRequest, PolicyDecision, PolicyEngine
         from core.runtime.gateway import ActionGateway

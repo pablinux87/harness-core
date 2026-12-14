@@ -100,7 +100,25 @@ def test_no_filtra_por_columnas_que_el_corpus_no_llena() -> None:
     )
 
 
+def _ml_available() -> bool:
+    """El runtime de retrieval (numpy + lancedb) es opcional en el core."""
+    try:
+        import numpy  # noqa: F401
+        import lancedb  # noqa: F401
+
+        return True
+    except Exception:
+        return False
+
+
 def main() -> int:
+    if not _ml_available():
+        print(
+            "SKIP  requiere runtime de retrieval (numpy + lancedb): "
+            "pip install -r requirements/retrieval.txt"
+        )
+        print("\nSUMMARY pass=0 fail=0")
+        return 0
     from core.retrieval.chunking import chunk_note
     from core.retrieval.config import load_retrieval_config
     from core.retrieval.context import ContextOptimizer
