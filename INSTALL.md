@@ -11,6 +11,7 @@ python harness.py doctor
 ```
 
 `harness.py` no usa bash: funciona en Linux, WSL, macOS y Windows nativo.
+Necesita `pip`: en Debian/Ubuntu pelado, `sudo apt install python3-venv`.
 El resto de este documento es la instalación completa (healthcheck de 61
 chequeos, hooks de Cursor/Claude, runtime de retrieval).
 

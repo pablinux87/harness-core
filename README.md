@@ -43,6 +43,10 @@ python harness.py init --org ME --work-root ~/work
 python harness.py doctor
 ```
 
+**Requisito de la instalación**: `pip` tiene que estar disponible. En Debian/Ubuntu
+pelado no viene: `sudo apt install python3-venv` (o `python3-pip`). En Windows y
+macOS, el instalador oficial de Python ya lo incluye.
+
 Después: `python harness.py new "mi primera nota"`, `search`, `status`,
 `backup`, `vault encrypt|decrypt`.
 
