@@ -152,8 +152,12 @@ not for throwaways, not `.ps1`. `cmd` tampoco. La invocación depende de la supe
 
 When writing automation for harness/tasks:
 
-1. **Bash** — glue, thin wrappers, env, one-shot ops, calling existing CLIs.
-2. **Python** — logic, parsing, tests, anything beyond a short shell pipeline.
+1. **Python (default)** — todo lo que tenga lógica: parsing, archivos, JSON/YAML,
+   tests, automatización. Sólo stdlib, sin dependencias nuevas: el mismo archivo corre
+   en WSL, Linux y Windows nativo (un `.py` en vez de `.sh` + `.ps1` + `.py`).
+2. **Bash** — sólo *shim* de arranque (≤10 líneas: env + `exec python3 …`) cuando un
+   cliente exige un `.sh`, y comandos ad-hoc de una línea. Si tiene `if`/`for`/parsing,
+   es Python.
 3. **Never PowerShell.** No exceptions: not for reads, not for checks, not for temporaries. If a command's syntax is delicate (heredoc, `$()`, nested quotes), write a `.sh` temp script and run it — do not fight escaping through the Windows shell.
 4. Avoid Node/other stacks for harness scripting unless the project already uses them.
 5. Temp scripts the agent creates and deletes are bash or Python too — never `.ps1`. Keep them out of the repo working tree and delete them in the same step.

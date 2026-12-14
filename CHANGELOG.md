@@ -3,6 +3,33 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y versionado semántico.
 
+## [0.1.1] — 2026-12-14
+
+### Corregido
+
+- **`upstreams`: el overlay es idempotente de verdad.** Llevaba un `synced:` con
+  segundos y reescribía el archivo aunque no hubiera drift, así que dos corridas
+  seguidas diferían por reloj (y la segunda tocaba el mtime). Ahora, si el
+  contenido sin esa línea ya es el esperado, no se escribe.
+- **`harness_env.sh`: el intérprete se elige por dependencias, no por existir.**
+  Antes un venv roto o un `python3` sin pip arrancaba igual y el servidor MCP moría
+  en silencio. Ahora se prueba `import yaml` y se recorre la lista de candidatos.
+- **`run.sh`**: acepta un intérprete por nombre (`python3`), no sólo por ruta, y
+  avisa `pip install -r requirements/harness.txt` si falta pyyaml en vez de morir mudo.
+- **`protocol_smoke`**: no invoca `wsl.exe` desde adentro del entorno (abría otra
+  instancia y perdía el root); el perfil se pasa por argumento, que es el único
+  mecanismo que cruza.
+- **`init` crea `memory/01-Semantic` y `memory/03-Inbox`**, que el healthcheck exige:
+  un clone recién instalado daba 2 FAIL.
+
+### Agregado
+
+- **Regla de scripting `Python first`** en `AGENTS.md` y `RULES.md`: todo script con
+  lógica va en Python stdlib (un archivo que corre en WSL, Linux y Windows nativo);
+  bash queda como shim de arranque de ≤10 líneas.
+- `core/setup/check-scripts.py` + `tools/bash-allowlist.txt`: avisa si aparece un
+  `.sh` nuevo fuera de la lista (no bloquea).
+
 ## [0.1.0] — 2026-12-14
 
 Primera versión publicable del **mecanismo**: el harness sin datos de ninguna

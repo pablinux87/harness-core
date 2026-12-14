@@ -144,10 +144,26 @@ is already in Linux spawns a second distro by interop and loses cwd, venv and
 > `force-wsl` re-encodan el payload en base64, pero sólo pueden hacerlo si el comando
 > les llega entero. Si ya estás en bash, el problema no existe.
 
-**Harness scripting preference:**
+**Harness scripting rule — Python first (multi-OS):**
 
-- **bash** for glue / thin wrappers / env / calling CLIs
-- **Python** for real logic, parsing, tests, non-trivial automation
+- **Python (default)** para todo script con lógica: parsing, archivos, JSON/YAML,
+  tests, automatización. **Sólo stdlib** (`pathlib`, `json`, `subprocess`, `shutil`,
+  `argparse`, `tempfile`): sin dependencias nuevas, corre en 3.10+.
+- **bash** sólo como *shim* de arranque (≤10 líneas: exportar env + `exec python3 …`)
+  cuando un cliente exige un ejecutable `.sh`, y para comandos ad-hoc de una línea.
+- **Nunca** la misma herramienta en `.sh` + `.ps1` + `.py`: **un `.py` corre en WSL,
+  Linux y Windows nativo**. Es un archivo en vez de tres.
+- Si un `.sh` pasa de ~10 líneas o tiene `if`/`for`/parsing → es Python.
+
+Por qué (y por qué no cuesta tokens): un solo archivo multi-SO en lugar de tres
+variantes significa menos contexto que leer y menos deriva entre plataformas; Python
+resuelve gratis lo que en bash es frágil (rutas con espacios, `\` de Windows, UTF-8,
+JSON/YAML, errores con traza). `core/setup/check-scripts.py` avisa si aparece un
+`.sh` nuevo que no esté en `tools/bash-allowlist.txt`.
+
+**La invocación sigue la tabla de arriba**: `wsl -e bash -lc` sólo desde un host
+Windows; si ya corrés en WSL/Linux, no envuelvas. Un script Python no cambia esa
+regla — cambia en qué lenguaje se escribe lo que corre adentro.
 
 If a command's syntax is fragile (heredoc, `$()`, nested quotes), write a `.sh` or
 `.py` temp script and run it from the POSIX shell — never fight escaping through the

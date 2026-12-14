@@ -44,12 +44,6 @@ if [[ "${HARNESS_ENV_MISSING_DEPS:-0}" == "1" ]]; then
   exit 3
 fi
 
-if [[ "${HARNESS_ENV_MISSING_DEPS:-0}" == "1" ]]; then
-  echo "harness_mcp: falta pyyaml en el intérprete disponible (${AGENT_PYTHON})." >&2
-  echo "harness_mcp: instalá las dependencias: python -m pip install -r requirements/harness.txt" >&2
-  exit 3
-fi
-
 PY="${AGENT_PYTHON}"
 # Acepta tanto una ruta ("/...venv/bin/python") como un nombre en PATH ("python3").
 if [[ "$PY" == */* ]]; then
