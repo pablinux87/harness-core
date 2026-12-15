@@ -142,6 +142,10 @@ def main() -> int:
     run_optional("skills/harness-init/tests/test_apply_base.py")
     # CLIENT_12: regresiones de secretos/argv/timeouts de los scripts de migracion
     run_optional("skills-projects/CLIENT_12/CLIENT_12-site-migration/tests/test_gbf_secrets.py")
+    # 1Password: sesion humana + TTL 15d (sin SA)
+    run_optional("skills/1password-CLIENT_23/tests/test_op_env_share.py")
+    # pe1: smoke de env/inventory/imports (sin cloud)
+    run_optional("skills/pe1-gke-migration/tests/test_pe1_smoke.py")
     run_optional_pytest("skills/opencode-models-sync/tests/test_sync_models.py")
 
     # Protocolo MCP end-to-end: NDJSON real contra el launcher.

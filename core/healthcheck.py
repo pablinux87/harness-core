@@ -312,10 +312,16 @@ def main() -> int:
                 # son clientes. No es un fallo (antes se reportaba como "no evaluable").
                 work = os.environ.get("AGENT_WORK_ROOT") or ""
                 dirs = [d for d in Path(work).glob("*") if d.is_dir()] if work and Path(work).is_dir() else []
-                prob = _registry_problem(root) if dirs else ""
-                if dirs and prob:
-                    bad(f"workspace base: {len(dirs)} dir(s) en el work root y el registro no sirve "
-                        f"({prob}) — revisar config/project-registry.yaml")
+                # Registro ilegible/vacio siempre es FAIL (con o sin dirs): no enmascarar
+                # un project-registry roto como "instalacion nueva".
+                prob = _registry_problem(root)
+                if prob:
+                    if dirs:
+                        bad(f"workspace base: {len(dirs)} dir(s) en el work root y el registro no sirve "
+                            f"({prob}) — revisar config/project-registry.yaml")
+                    else:
+                        bad(f"workspace base: registro no sirve ({prob}) — "
+                            "revisar config/project-registry.yaml")
                 elif dirs:
                     info(
                         f"workspace base: {len(dirs)} dir(s) en el work root, ninguno registrado en "
