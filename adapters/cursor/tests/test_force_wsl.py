@@ -159,7 +159,7 @@ def test_bloquea_powershell_suelto(module) -> None:
     """Sin prefijo `wsl`: reescribir a `bash -lc` ejecutaba PowerShell igual.
 
     `powershell.exe` resuelve desde bash de WSL por interop. Medido el
-    2026-10-23: el rewrite salía con `Path → /opt/harness`.
+    2026-10-23: el rewrite salía con `Path → WSL harness-devops`.
     """
     casos = [
         "powershell.exe -Command Get-Location",

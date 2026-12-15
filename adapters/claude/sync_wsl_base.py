@@ -164,7 +164,7 @@ def backup(path: Path) -> None:
 def _relocate_legacy(text: str) -> str:
     """Reemplaza el clon legacy por la raiz del hub.
 
-    `/opt/harness` fue el hub antes de la mudanza a ext4. Si un archivo de
+    `/opt/harness` fue el hub legacy (ya retirado). Si un archivo viejo de
     Windows todavia lo nombra, se traduce al hub en vez de propagarse: el hub es
     la fuente de verdad y el clon queda como espejo descartable.
     """

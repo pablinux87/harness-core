@@ -143,7 +143,7 @@ def test_rank_prefers_ops_over_personal_trivia() -> None:
             project="CLIENT_28",
             body="ops-rule-MARKER: regla de CLIENT_28 (Bitbucket/Jira) que debe entrar al digest.",
         )
-        payload = json.dumps({"workspace_roots": ["/opt/harness"]})
+        payload = json.dumps({"workspace_roots": ["/srv/acme\\DEMO"]})
         rc, out, _err = _run(
             BOM + payload,
             env={"AGENT_ROOT": str(AGENT), "AGENT_MEMORY_ROOT": root},

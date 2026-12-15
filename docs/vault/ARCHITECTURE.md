@@ -19,9 +19,9 @@ sensitive source
 
 | Path | Contents |
 |------|----------|
-| `D:\HARNESS-DEVOPS\vault\artifacts\*.age` | Encrypted payloads |
-| `D:\HARNESS-DEVOPS\vault\references\*.yaml` | Searchable metadata (no values) |
-| `D:\HARNESS-DEVOPS\vault\recipient.pub` | age public recipient only |
+| `~/harness-devops/vault/artifacts\*.age` | Encrypted payloads |
+| `~/harness-devops/vault/references\*.yaml` | Searchable metadata (no values) |
+| `~/harness-devops/vault/recipient.pub` | age public recipient only |
 | `vault/identity.txt` (canonical) | Private age identity for `vault/artifacts/*.age` — versioned in the private harness repo (ADR-0001). NOT in Knowledge/Memory/logs; never in WORK repos |
 | `secrets/identity.txt` | Second age identity (addendum ADR-0001, 2026-10-16) for `secrets/env/*.age`. Same rules: explicit path only, never plaintext elsewhere |
 | 1Password `Personal` → Document age | Recovery copy of both identities (external channel) — NOT a live third identity |

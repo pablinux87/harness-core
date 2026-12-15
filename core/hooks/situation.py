@@ -46,7 +46,7 @@ _DRIVE = re.compile(r"^([A-Za-z]):/(.*)$")
 def canonical_workspace(payload: dict) -> str:
     """Forma canónica del workspace: **idéntica desde Cursor y desde Claude**.
 
-    Cursor reporta `/opt/harness`; Claude (vía WSL) reporta
+    Cursor puede reportar `/srv/acme\\…` o `\\wsl.localhost\\…\\harness-devops`; Claude (vía WSL) reporta
     `~/harness-devops`. Sin normalizar, cada tool calcularía un slug distinto,
     leería una nota de tarea distinta y el handoff se rompería en silencio — que es
     exactamente lo que este módulo existe para evitar.

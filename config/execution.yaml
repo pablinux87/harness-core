@@ -63,4 +63,4 @@ fast_runtime:
   prewarm_env: HARNESS_PREWARM
   notes:
     - "Do not hardcode user home paths."
-    - "Legacy /opt/harness\\.venv is kept for rollback; prefer AGENT_RUNTIME_ROOT/venv."
+    - "Legacy /opt/harness is retired; prefer AGENT_RUNTIME_ROOT/venv on WSL ext4."

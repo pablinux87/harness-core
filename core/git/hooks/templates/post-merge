@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Harness: tras merge/pull, re-proyectar share Windows (best-effort, no bloquea).
+set +e
+REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+HARNESS_ROOT="${AGENT_ROOT:-}"
+if [[ -z "${HARNESS_ROOT}" && -f "${REPO_ROOT}/core/harness_paths.py" ]]; then
+  HARNESS_ROOT="${REPO_ROOT}"
+fi
+[[ -n "${HARNESS_ROOT}" ]] || exit 0
+SYNC="${HARNESS_ROOT}/core/setup/sync-win-share.sh"
+[[ -f "${SYNC}" ]] || exit 0
+bash "${SYNC}" >/dev/null 2>&1 || true
+exit 0

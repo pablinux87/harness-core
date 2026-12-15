@@ -14,6 +14,10 @@ QUÉ ES
   desechable: se regenera con este script. No editar a mano — los cambios se
   pierden en el próximo sync (y el healthcheck lo marca como drift).
 
+  Tras sincronizar, el share queda **solo lectura** (attrib +R en Windows) para
+  que Cursor/Explorer no inviten a editar ahí. El próximo sync quita el bit
+  antes de escribir.
+
 Uso:
   bash core/setup/sync-win-share.sh            # sincronizar
   bash core/setup/sync-win-share.sh --check    # solo verificar (rc=1 si drift)
@@ -31,6 +35,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SUBTREES = ("AGENTS.md", "RULES.md", "skills", "skills-projects", "skills-domains", "agents", ".cursor/rules")
+DO_NOT_EDIT = "DO_NOT_EDIT.txt"
+DO_NOT_EDIT_BODY = (
+    "ESPEJO DERIVADO — NO EDITAR\n"
+    "\n"
+    "Fuente de verdad (SoT): WSL ~/harness-devops (git).\n"
+    "Este directorio (harness-share) se regenera con:\n"
+    "  bash core/setup/sync-win-share.sh\n"
+    "\n"
+    "Cualquier cambio acá se pierde en el próximo sync.\n"
+    "Editá skills/rules/AGENTS/RULES solo en el repo WSL.\n"
+)
 
 
 def _rsync(args: list[str], src: str, dst: str) -> str:
@@ -39,6 +54,20 @@ def _rsync(args: list[str], src: str, dst: str) -> str:
         return (p.stdout or "") + (p.stderr or "")
     except Exception as exc:  # noqa: BLE001
         return str(exc)
+
+
+def _attrib(share_win: str, enable_readonly: bool) -> None:
+    """Best-effort Windows readonly bit on the share tree."""
+    if not share_win or not shutil.which("cmd.exe"):
+        return
+    flag = "+R" if enable_readonly else "-R"
+    # /S recursive files, /D directories too
+    subprocess.run(
+        ["cmd.exe", "/c", "attrib", flag, "/S", "/D", f"{share_win}\\*"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def _winuser() -> str:
@@ -90,10 +119,16 @@ def main(argv: list[str]) -> int:
     except Exception:  # noqa: BLE001
         share_win = share_posix
 
+    Path(share_posix).mkdir(parents=True, exist_ok=True)
+
     args = ["-rltR", "--delete", "--itemize-changes", "--no-perms", "--omit-dir-times",
-            "--exclude=__pycache__", "--exclude=.pytest_cache"]
+            "--exclude=__pycache__", "--exclude=.pytest_cache",
+            f"--exclude={DO_NOT_EDIT}", "--exclude=.harness-share"]
     if dry or check:
         args.append("--dry-run")
+    else:
+        # Quitar solo-lectura antes de escribir (si un sync previo lo dejó +R).
+        _attrib(share_win, enable_readonly=False)
 
     out = ""
     for t in SUBTREES:
@@ -120,7 +155,6 @@ def main(argv: list[str]) -> int:
         print(f"[dry-run] share={share_win}")
         return 0
 
-    Path(share_posix).mkdir(parents=True, exist_ok=True)
     try:
         rc = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"],
                             capture_output=True, text=True)
@@ -129,10 +163,14 @@ def main(argv: list[str]) -> int:
         commit = "none"
     (Path(share_posix) / ".harness-share").write_text(
         f"share={share_win}\nsource={root}\nsynced_at={datetime.now().astimezone().isoformat(timespec='seconds')}\n"
-        f"git_commit={commit}\n",
+        f"git_commit={commit}\n"
+        f"readonly=1\n"
+        f"do_not_edit=1\n",
         encoding="utf-8",
     )
-    print(f"win-share sincronizado: {share_win}")
+    (Path(share_posix) / DO_NOT_EDIT).write_text(DO_NOT_EDIT_BODY, encoding="utf-8")
+    _attrib(share_win, enable_readonly=True)
+    print(f"win-share sincronizado (solo lectura): {share_win}")
     if out:
         for ln in out.splitlines()[:15]:
             print(f"  {ln}")

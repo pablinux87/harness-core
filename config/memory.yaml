@@ -4,7 +4,7 @@ version: 1
 phase: "2.3"
 
 vault_memory:
-  windows: "/opt/harness\\memory"
+  windows: "\\\\wsl.localhost\\Ubuntu\\home\\operator\\harness-devops\\memory"
   wsl: "~/harness-devops/memory"
 
 folders:
@@ -74,7 +74,7 @@ secrets:
   # histórica "externa, nunca bajo ~/harness-devops" queda superada por ese ADR.
   master_key_location: "versioned_in_private_repo (ADR-0001); réplica externa en 1Password"
   never_store_key_under:
-    - "/opt/harness\\knowledge"
+    - "\\\\wsl.localhost\\Ubuntu\\home\\operator\\harness-devops\\knowledge"
   plaintext_in_markdown: false
   plaintext_in_logs: false
   plaintext_in_recall: false

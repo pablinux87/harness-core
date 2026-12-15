@@ -2,9 +2,9 @@
 
 ## Must backup for recovery (2.10)
 
-1. `D:\HARNESS-DEVOPS\vault\artifacts\` (`.age` files)
-2. `D:\HARNESS-DEVOPS\vault\references\` (YAML metadata)
-3. `D:\HARNESS-DEVOPS\vault\recipient.pub`
+1. `~/harness-devops/vault/artifacts\` (`.age` files)
+2. `~/harness-devops/vault/references\` (YAML metadata)
+3. `~/harness-devops/vault/recipient.pub`
 4. Private age identity (`AGENT_VAULT_IDENTITY` → canonical `vault/identity.txt`, ADR-0001) — recovery via external channel (1Password)
 
 > **EXCEPCIÓN (2026-09-29) — ADR-0001:** en ESTE install la identidad también está

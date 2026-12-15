@@ -11,7 +11,7 @@ derived_indexes: AGENT_INDEX_ROOT # disposable; see retrieval.yaml
 categories:
   knowledge: "stable reusable domain/project/client information"
   memory: "learned preferences, interaction facts — see memory.yaml"
-  configuration: "harness config under /opt/harness\\config"
+  configuration: "harness config under ~/harness-devops/config (WSL SoT)"
   secrets: "encrypted values / secret_reference only"
   context: "ephemeral task packs — not persisted as Knowledge"
 
@@ -196,9 +196,9 @@ pilot:
   status: ready_for_execution
   phase: "2.5.2"
   target_level: 1
-  corpus_path_windows: "/opt/harness\\tests\\knowledge-pilot\\corpus"
+  corpus_path_windows: "\\\\wsl.localhost\\Ubuntu\\home\\operator\\harness-devops\\tests\\knowledge-pilot\\corpus"
   corpus_path_wsl: "~/harness-devops/tests/knowledge-pilot/corpus"
-  index_path_windows: "/opt/harness\\tests\\knowledge-pilot\\indexes"
+  index_path_windows: "\\\\wsl.localhost\\Ubuntu\\home\\operator\\harness-devops\\tests\\knowledge-pilot\\indexes"
   index_path_wsl: "~/harness-devops/tests/knowledge-pilot/indexes"
   synthetic_only: true
   real_CLIENT_23_forbidden: true
